@@ -620,6 +620,6 @@ D-131 只是文档口径。①②③④⑤ 各组互不影响，**你可以只�
 |---|---|
 | 每条缺陷的原始证据 | `02_Verification/FRAMEWORK_GAPS.md`，按 D 编号搜；最近几轮的新登记在 §5.42~§5.45 |
 | 门禁跑得干不干净 | `02_Verification/run-all-2026-11-04.log`（**当前这一份（2026-11-28 07:16 ~ 07:47）**：**19 步里 16 步 PASS、3 步 FAIL**——红绿轮 + 两道 claims 校验；**代码步全绿**：core **464** / JavaScript **357** / TASE + pime-ipc **16 crates 1208** / TSF **412** / agent **85** / **托盘 17（新加的那一步）** / 安装器 **127**；**红的只有红绿轮那一条**：`nema-trailing` 被判成「漏抓」，而它**本该被抓住**（rustc 1.99.1 实测 `"+1".parse::<u32>()` = `Ok(1)` ⇒ 那个断言必红）⇒ **360 删掉了 pime-core 的测试二进制，而门禁的复制路径把它跳过了**（**D-183**）。**claims 块已经刷新**（TSF 410 → 412 是**真的**变了，不是机器损伤）⇒ 交付数字校验 **0 problem**；剩下那处红是「日志里有失败的步」这一条） |
-| 产物与数字对不对得上 | `02_Verification/IME_FRAMEWORK_MATRIX.md` 的 `installer-claims` 块 + 仓库根目录的 `MANIFEST_SHA256.txt`（**869 条**，`update-manifest.js --check` 通过） |
+| 产物与数字对不对得上 | `02_Verification/IME_FRAMEWORK_MATRIX.md` 的 `installer-claims` 块 + 仓库根目录的 `MANIFEST_SHA256.txt`（**872 条**，`update-manifest.js --check` 通过） |
 | 红绿轮查得全不全 | `02_Verification/mutation-report.txt`（**报告头自己写着这一轮查了多少条**（工具写的，文档不手抄）：**76 caught / 1 missed / 0 unknown / 0 stale**；那一条「漏抓」是 **D-183**：360 把 pime-core 的测试二进制删了 ⇒ 门禁的复制路径跳过它 ⇒ 那一轮跑的套件里**没有** pime-core 的测试 ⇒ 报告说「没注意到」。**手工复核：它本该被抓住**（`the_revision_is_a_positive_integer` 里的 `assert!(!is_domain_header("\tTtext1 +1"))`，而那条变异删掉了「修订号必须是数字」的检查；**本机 rustc 1.99.1 实测 `"+1".parse::<u32>()` = `Ok(1)`**）⇒ **上一份全抓的实录是 2026-11-27 23:39 ~ 2026-11-28 00:09 那轮**，已被后来的几轮覆盖） |
 | 缺陷提交单本身 | 本文件；改了请告诉我编号，我同步回 FRAMEWORK_GAPS 的状态列 |

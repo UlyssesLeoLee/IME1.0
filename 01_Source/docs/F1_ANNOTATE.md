@@ -70,8 +70,8 @@ when the tab is shown again (`onDidChangeVisibleTextEditors`), and is disposed o
 * Scenario `f1Insert` (no new scenario), `maxOutputTokens >= 3000`, grant scope **L3** (the whole file) plus **L4** only for the directory graph. One modal says both
   (the L3 text, then the NAMES paragraph of `annotate.consent.graph`); a one-use L4 grant is consumed with the request; a workspace grant is reused without asking.
 * The sensitivity gate of F1 runs on the whole file as everywhere in F1 (medium risk: redacted silently, high risk: *Redact and send* / *Send unredacted* / close = nothing sent).
-* Redaction: the **whole file is redacted once** (one redaction set; both engines number markers from 1 on every call), the scope is cut out of the redacted text **by line
-  range** (the request is refused when the redaction changed the number of lines), and the prompt is built from the redacted text. The comments are applied to the **original**
+* Redaction: the **whole file is redacted once** (one redaction set; markers `PIME_REDACTED_n` advance monotonically across multiple `redact` calls sharing a set in both engines so markers never collide), non-empty `intent` joins the same set (and `selectionText` / `before`/`after` are extracted from line-aligned redacted text without splitting secrets at slice/cursor boundaries), the scope is cut out of the redacted text **by line
+  range** (the request is refused when the redaction changed the number of lines), and the prompt is built from the redacted text. In snippet insertion (`src/annotate.js`), `symbolsHere` is extracted from the redacted text (`sent`), never the raw file text. The comments are applied to the **original**
   scope text and file text (the line numbers are the same) and in the comment texts every `PIME_REDACTED_n` becomes the literal `<redacted>`: a secret is never restored into a comment.
 * The request carries only the base name of the file, the numbered scope, the list of anchorable lines, the whole file, symbol names of this file (and of the folder for the directory graph).
 

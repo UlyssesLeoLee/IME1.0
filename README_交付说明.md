@@ -1,6 +1,7 @@
-# IME1.0（编程输入法）— 设计文档与源码合集（v0.3.4）
+# IME1.0（编程输入法）— 设计文档与源码合集（v0.3.5）
 
-- 交付版本：**Code v0.3.4**（2026-11-27）；**安装包与框架矩阵 v0.3.4（2026-11-27）**。上游文档：SRS v1.2 / 基本设计 v1.0 / 详细设计 v1.0 / UT、IT、ST v1.0
+- 交付版本：**Code v0.3.5**（2026-12-03）；上游文档：SRS v1.2 / 基本设计 v1.0 / 详细设计 v1.0 / UT、IT、ST v1.0
+- **v0.3.5 源码与安全/稳定性更新（2026-12-03）**：合入 `origin/dev`（`3dee965`）全部领先内容（TASE 独立 crate、`pime-tray` 托盘、`pime-agent`、`Ctrl+F1`/`Ctrl+F2` 与插件语言支持），统一仓库许可为 `AGPL-3.0-only`；完成安全加固（`engine`/`coreExecutable`/`providers`/`scenarios`/`budget` 均锁定为 `application` 级用户设置、受控响应流截断、`CoreProcess` 缓冲上限与统一中止、单调递增的跨片段脱敏编号及 `sliceRedactedRange` 多行/相邻占位符对齐修复）、Windows CRLF 兼容的目录校验、`.github/workflows/ci.yml` 工作流及多文件 Mock 项目/HTTPS Mock 端到端测试（`372` 项 JS+差分与 `464` 项 Rust 核心测试全绿；Windows 安装包需 GNU 工具链与 `windres`，未在本机 MSVC 环境构建）。
 - 产品名称：**IME1.0**，描述：**编程输入法**。语言栏里三个语言 profile 显示为「IME1.0 中文」「IME1.0 English」「IME1.0 日本語」，「添加/删除程序」里的名称是 IME1.0、说明（Comments）是「编程输入法」。**安装目录改为 `C:\Program Files\IME1.0`**：**程序永远在自己名为 `IME1.0` 的文件夹里**，向导与 `--prefix` 给的都是它的**上级**（默认 → `C:\Program Files\IME1.0`；选 `D:\` → `D:\IME1.0`；选 `D:\Tools` → `D:\Tools\IME1.0`），**磁盘根目录永远不会成为安装目录**。机器上已装的旧版（`C:\Program Files\Programming IME`）**不会原地升级**：改名会让旧副本变成孤儿目录（旧的 CLSID 注册仍指向旧 DLL），所以向导会提示旧版残留并要求**先卸载旧版再装新版**（详见 `02_Verification/FRAMEWORK_GAPS.md` 的待裁定项）。
 - **已发布：[GitHub Release `v0.3.4`](https://github.com/UlyssesLeoLee/IME1.0/releases/tag/v0.3.4)**（2026-11-27，未签名）——本仓库的第五个公开版本：`ProgrammingIME-0.3.4-win-x64-setup.exe`（**10,414,901** 字节，sha256 `15efd877b229a066d85059de633b718668906ade5e4ebae75cae9feac2fbfdc6`）、它的 `.sha256`、以及 VS Code 扩展 `programming-ime-vscode-bridge-0.3.4.vsix`（**218,970** 字节）。**这一版带上 2026-11-24 的三条裁定**（`01_Source/docs/HOTKEYS.md` §3.5 的两条硬不变量）：① **卸载时真的把注册进系统的 IME1.0 语言档删掉**——安装器自己摘掉 CTF 的 TIP 键与 COM 类键（不再指望 `regsvr32 /u` 去加载 DLL）；**摘不掉就保留程序并写明原因**（可以再卸一次），不再「报成功却留着档」（D-181）；② **自然语言输入里选中汉字时，拼音被候选替换**——提交路径收成纯函数 `plan_commit`（`Owned`/`Composition`/`Document`/`Fail`），**定位不到拼音就一个字都不写** ⇒ 拼音与汉字**永远不同排**；③ **代码输入照常输出代码**（最早的功能没丢：字母归宿主、代码原样进编辑器）。另外**门禁现在常跑安装器 crate**（安装器 crate **127** 项：单元 109 + 真实文件系统 13 + 真实链接 5 ⇒ 证据由门禁自己写，claims 不再引用 20 天前的旧日志），并修掉了**「卸载会误删机器上另一个安装」**这个真缺陷（D-182：显式 `--prefix` 时不再回退到别的安装）。**这一版的门禁是绿的**：core **464** 项、TSF **412** 项、TASE **1208** 项、agent **85** 项、JavaScript **357** 项全过，**红绿轮：一轮全抓**（0 missed / 0 unknown / 0 stale；**用例条数由工具写进报告头**，文档不手抄），安装包的 `--dry-run` 自检 exit 0。
 - **⚠ 当前工作树（v0.3.4 发布之后）的门禁是「机器红」，这一轮没有发布任何东西**：本机的 360 今晚连续破坏刚链接出来的测试二进制（`os error 5` / `os error 14001`：扫描器改写了安装器可执行文件里的 SxS 清单）⇒ 门禁那条「复制到临时目录再跑」的路径会**静默漏掉已经被扫描器删掉的测试目标**（**D-183**，已登记；三条处置方案等你裁定，我没动那个脚本）⇒ 最近四轮里：安装器那一步一度**少跑了 109 项单元测试却仍报 PASS**、TSF 那一步**少跑了 369 项**、红绿轮有**一条变异被判成「漏抓」**（手工复核：那条变异**本该被抓住**——`"\tTtext1 +1"` 这个修订号本该被拒，而 `"+1".parse::<u32>()` 是合法的）。**这一波的代码本身逐条验过**（四张卡：93 assets / 0 problems；验收清单：版本与摘要逐字符对得上；`JobRecord` 的 `Eq`：pime-core 与 hub 的测试全过、clippy 零告警；UAT 夹具：最后一轮 **59 通过 / 1 按设计跳过 / 0 失败 / 0 flaky**；安装器：**127** 项 exit 0）——**红的是机器，不是代码**。**v0.3.4 那一版（2026-11-27 23:39 那轮）的门禁是绿的**，发布按你的规矩来：门禁没全绿就不发下一版。
@@ -15,7 +16,7 @@
 - `00_Documents/`：9 个原始设计文件（6 MD + 3 XLSX），内容未修改
 - `01_Source/`：源码、测试、Playwright 用户验收脚本（见 `01_Source/README.md`）
 - `02_Verification/`：实际运行结果、UT/IT/ST 追踪报告、UAT 截图；另有 2026-11-04 的框架矩阵与缺口提交单
-- `MANIFEST_SHA256.txt`：文件完整性校验清单（文本文件按 **LF 归一化内容**（= git blob 字节）计算，二进制文件按原字节计算；**本轮已全量刷新，869 条全部对得上**（清单 **869 条**，可用 `node 01_Source/scripts/update-manifest.js --check` 复核）
+- `MANIFEST_SHA256.txt`：文件完整性校验清单（文本文件按 **LF 归一化内容**（= git blob 字节）计算，二进制文件按原字节计算；**本轮已全量刷新，872 条全部对得上**（清单 **872 条**，可用 `node 01_Source/scripts/update-manifest.js --check` 复核）
 
 ## 2026-11-02 第三、四轮改动（本轮）
 

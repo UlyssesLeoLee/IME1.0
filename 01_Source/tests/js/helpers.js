@@ -19,6 +19,30 @@ const okJson = (obj, h = {}) => ({ok: true, status: 200, headers: headers(h), te
 const httpError = (status, h = {}) => ({ok: false, status, headers: headers(h), text: async () => ''});
 const responsesBody = (text, usage = {input_tokens: 10, output_tokens: 5}) => ({output_text: text, usage});
 const chatBody = (text, usage = {prompt_tokens: 10, completion_tokens: 5}) => ({choices: [{message: {content: text}}], usage});
+const anthropicBody = (text, usage = {input_tokens: 7, output_tokens: 3}) => ({content: [{type: 'text', text}], usage});
+const streamResponse = (chunks, {status = 200, headers: h = {}, chunkDelayMs = 0, signal = null} = {}) => ({
+  ok: status >= 200 && status < 300,
+  status,
+  headers: headers(h),
+  body: {
+    getReader() {
+      let i = 0;
+      const enc = new TextEncoder();
+      return {
+        async read() {
+          if (signal && signal.aborted) throw Object.assign(new Error('Aborted'), {name: 'AbortError'});
+          if (i >= chunks.length) return {done: true, value: undefined};
+          if (chunkDelayMs > 0) await sleep(chunkDelayMs);
+          if (signal && signal.aborted) throw Object.assign(new Error('Aborted'), {name: 'AbortError'});
+          const raw = chunks[i++];
+          return {done: false, value: typeof raw === 'string' ? enc.encode(raw) : raw};
+        },
+        cancel() { i = chunks.length; return Promise.resolve(); }
+      };
+    }
+  },
+  text: async () => chunks.map(c => (typeof c === 'string' ? c : Buffer.from(c).toString('utf8'))).join('')
+});
 
 // Virtual clock: timers fire only when advance() moves time forward.
 class FakeTimers {
@@ -80,4 +104,9 @@ function makeFs(initial = {}, failOn = null) {
 const crypto = require('node:crypto');
 const sha = t => crypto.createHash('sha256').update(t, 'utf8').digest('hex');
 
-module.exports = {core, makeFetch, okJson, httpError, responsesBody, chatBody, FakeTimers, FakeDoc, makeFs, tick, sleep, sha};
+const mockProject = require('./mock-project');
+
+module.exports = {
+  core, makeFetch, okJson, httpError, responsesBody, chatBody, anthropicBody, streamResponse,
+  FakeTimers, FakeDoc, makeFs, tick, sleep, sha, ...mockProject
+};

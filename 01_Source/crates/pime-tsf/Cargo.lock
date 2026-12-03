@@ -4,11 +4,11 @@ version = 4
 
 [[package]]
 name = "pime-core"
-version = "0.3.4"
+version = "0.3.5"
 
 [[package]]
 name = "pime-tsf"
-version = "0.3.4"
+version = "0.3.5"
 dependencies = [
  "pime-core",
  "tase-ime-core",

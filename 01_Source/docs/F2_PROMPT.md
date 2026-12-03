@@ -55,9 +55,7 @@ constraints, acceptance criteria and the requested output format. `verify5W1H` m
 5. Sensitivity gate on exactly what will be sent (code: the numbered file window and the selection; prose: the selection), `privacy.assess(..., scope 'f1')`:
    allow, redact (medium risk, silently, as in F1), confirm (high risk: dialog "Redact and send" / "Send unredacted", closing it means NO), block (hard stop).
    A stop means: nothing is sent **and nothing is copied**.
-6. Redaction (mode redact): ONE `privacy.redact` call over the whole file (both engines number the markers from 1 in every call, so two calls into one set would
-   reuse `PIME_REDACTED_1` for different values). The selection is cut out of the redacted file by line and column; if the text before the start or after the end
-   changed, the whole redacted line is used. If redaction changed the number of lines, nothing is sent (line numbers would no longer match).
+6. Redaction (mode redact): ONE `privacy.redact` call over the whole file (markers advance monotonically across calls within one `redactionSet`, and single-call redaction over the file also keeps line alignment). The selection is cut out of the redacted file by line and column; if the text before the start or after the end changed, the whole redacted line is used. If redaction changed the number of lines, nothing is sent (line numbers would no longer match).
 7. Request: `buildReviewRequest`, then `rt.ai.infer` with `signal`, `grantId`, `grantScope`, `allowSensitive` (only after "Send unredacted") inside a cancellable
    progress notification. Only the base name of the file is sent, never the path; no intent.
 8. Reply: `applyReviewReply(raw, {fileText: <exactly the text the model saw>})`.

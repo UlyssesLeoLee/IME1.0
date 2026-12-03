@@ -5700,18 +5700,18 @@
   ],
   "texts": [
    "api_key = \"PIME_REDACTED_1\"",
-   "api_key = \"PIME_REDACTED_1\"\nsecond = PIME_REDACTED_2"
+   "api_key = \"PIME_REDACTED_2\"\nsecond = PIME_REDACTED_3"
   ],
   "restore": [
    {
     "text": "api_key = \"PIME_REDACTED_1\"",
     "expect": {
-     "text": "api_key = \"bbbbbbbbbbbbbbbb\"",
+     "text": "api_key = \"aaaaaaaaaaaaaaaa\"",
      "unresolved": 0
     }
    },
    {
-    "text": "api_key = \"PIME_REDACTED_1\"\nsecond = PIME_REDACTED_2",
+    "text": "api_key = \"PIME_REDACTED_2\"\nsecond = PIME_REDACTED_3",
     "expect": {
      "text": "api_key = \"bbbbbbbbbbbbbbbb\"\nsecond = sk-abcdefghijklmnopqrstuvwxyz0123",
      "unresolved": 0
@@ -5720,8 +5720,8 @@
    {
     "text": "PIME_REDACTED_1 PIME_REDACTED_2 PIME_REDACTED_3",
     "expect": {
-     "text": "bbbbbbbbbbbbbbbb sk-abcdefghijklmnopqrstuvwxyz0123 PIME_REDACTED_3",
-     "unresolved": 1
+     "text": "aaaaaaaaaaaaaaaa bbbbbbbbbbbbbbbb sk-abcdefghijklmnopqrstuvwxyz0123",
+     "unresolved": 0
     }
    }
   ]

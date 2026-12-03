@@ -10,7 +10,7 @@
 name = "tase-local-ipc"
 version = "0.1.0"
 edition = "2024"
-license = "MIT"
+license = "AGPL-3.0-only"
 publish = false
 description = "TASE local IPC: the TASE frame format, the protocol negotiation, the connection and the pipe ACL"
 

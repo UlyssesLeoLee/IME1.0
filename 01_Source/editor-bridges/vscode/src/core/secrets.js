@@ -45,9 +45,9 @@ function scan(text, {fileName = ''} = {}) {
 }
 
 // Replace findings with PIME_REDACTED_n markers; the map lets proposals be restored locally.
-function redact(text, findings) {
+function redact(text, findings, startIndex = 0) {
   const map = [];
-  let out = '', cursor = 0, n = 0;
+  let out = '', cursor = 0, n = startIndex;
   for (const f of findings) {
     if (f.start < cursor) continue; // overlapping finding already covered
     n++;
@@ -55,7 +55,7 @@ function redact(text, findings) {
     map.push({marker: `PIME_REDACTED_${n}`, original: text.slice(f.start, f.end), kind: f.kind});
     cursor = f.end;
   }
-  return {text: out + text.slice(cursor), map, count: n};
+  return {text: out + text.slice(cursor), map, count: map.length};
 }
 function restore(text, map) {
   const byMarker = new Map(map.map(x => [x.marker, x.original]));

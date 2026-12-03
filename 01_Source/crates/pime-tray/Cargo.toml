@@ -7,7 +7,7 @@
 name = "pime-tray"
 version = "0.1.0"
 edition = "2024"
-license = "MIT"
+license = "AGPL-3.0-only"
 publish = false
 description = "Programming IME resident tray: the logo, the one-key input method switch and the voice input"
 

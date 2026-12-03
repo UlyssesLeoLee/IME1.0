@@ -280,6 +280,10 @@ const ADDITIONS = [
   // the keys of our own input method in the registry: the uninstall removes them itself, so that the entries of
   // our input method in the language list of Windows do not stay behind (D-181)
   '01_Source/crates/pime-setup/src/tsf.rs',
+  // CI workflow and unified mock workspace/extension UT suite
+  '.github/workflows/ci.yml',
+  '01_Source/tests/js/mock-project.js',
+  '01_Source/tests/js/ut-mock-project.test.js',
 ];
 
 const isBinary = bytes => bytes.includes(0);

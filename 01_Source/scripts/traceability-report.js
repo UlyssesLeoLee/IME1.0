@@ -4,12 +4,17 @@
 // a test whose title carries that id passed; this is a mapping by title, NOT a formal sign-off of every design step.
 // Usage: node scripts/traceability-report.js   (run the three test suites first; the script re-runs the JS tests)
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const {spawnSync} = require('node:child_process');
 
 const root = path.resolve(__dirname, '..', '..');
 const docs = path.join(root, '00_Documents', '02_UT_IT_ST');
-const verification = path.join(root, '02_Verification');
+const outIdx = process.argv.indexOf('--out-dir');
+const verification = outIdx >= 0 && process.argv[outIdx + 1] ? path.resolve(process.argv[outIdx + 1]) : path.join(root, '02_Verification');
+fs.mkdirSync(verification, {recursive: true});
+const defaultCoreExe = path.join(process.env.CARGO_TARGET_DIR || path.join(os.tmpdir(), 'pime-cargo-target'), 'debug', process.platform === 'win32' ? 'pime-core.exe' : 'pime-core');
+const coreExe = process.env.PIME_CORE_EXE || (fs.existsSync(defaultCoreExe) ? defaultCoreExe : '');
 const ID = /\b(?:UT|IT|ST|AT)-\d{3}\b/g;
 
 function cases(file, tag) {
@@ -20,14 +25,18 @@ const all = [
   ...cases('Programming_IME_UT_Test_Design_v1.0.md', 'UT'), ...cases('Programming_IME_IT_Test_Design_v1.0.md', 'IT'), ...cases('Programming_IME_ST_Test_Design_v1.0.md', 'ST')
 ];
 const evidence = new Map(all.map(c => [c.id, {js: [], rust: [], tsf: [], uat: [], failed: []}]));
-// Tests for requirements added after the design baseline (ANN-xx annotations, API-xx provider compatibility, PRM-xx the F2 prompt, SEC-xx the secret-file gate): no design-case ids exist for them.
-const EXTRA = /\b(?:ANN|API|PRM|SEC)-\d{2}[a-z]?\b/g;
+// Tests for requirements added after the design baseline (ANN-xx annotations, API-xx provider compatibility, PRM-xx the F2 prompt, SEC-xx the secret-file gate, SCR-xx status/usage): no design-case ids exist for them.
+const EXTRA = /\b(?:ANN|API|PRM|SEC|SCR)-\d{2}[a-z]?\b/g;
 const extras = [];
 const noteExtra = (title, kind, ok) => { for (const id of title.match(EXTRA) || []) extras.push({id, kind, title: title.replace(/\s*\[.*$/, ''), ok}); };
 const note = (id, kind, title, ok) => { const e = evidence.get(id); if (!e) return; (ok ? e[kind] : e.failed).push(`${kind}: ${title}`); if (ok && !e[kind].includes(title)) e[kind].push(title); };
 
 // ---- JS (node:test, TAP)
-const js = spawnSync(process.execPath, ['--test', '--test-reporter=tap', '*.test.js'], {cwd: path.join(root, '01_Source', 'tests', 'js'), encoding: 'utf8'});
+const js = spawnSync(process.execPath, ['--test', '--test-reporter=tap', '*.test.js'], {
+  cwd: path.join(root, '01_Source', 'tests', 'js'),
+  encoding: 'utf8',
+  env: coreExe ? {...process.env, PIME_CORE_EXE: coreExe} : process.env
+});
 let jsTotal = 0, jsPass = 0;
 for (const m of js.stdout.matchAll(/^(not ok|ok) \d+ - (.+)$/gm)) {
   if (/ # (SKIP|TODO)\b/i.test(m[2])) continue; // a skipped test is not evidence (the engine tests skip without PIME_CORE_EXE)
@@ -40,7 +49,7 @@ for (const m of js.stdout.matchAll(/^(not ok|ok) \d+ - (.+)$/gm)) {
 // text service (its scenario suite is evidence for the design cases of the IME), so both are read.
 let rustTotal = 0, rustPass = 0, tsfTotal = 0, tsfPass = 0;
 const readRust = (name, kind) => {
-  const file = path.join(verification, `${name}-test-result.txt`);
+  const file = path.join(root, '02_Verification', `${name}-test-result.txt`);
   if (!fs.existsSync(file)) return {total: 0, pass: 0};
   // only section 1 (the default `cargo test` run); later sections of the file repeat tests (release, clippy)
   const firstRun = fs.readFileSync(file, 'utf8').split(/^={10,} 2\./m)[0];
@@ -65,7 +74,7 @@ rustTotal = rustRun.total; rustPass = rustRun.pass;
 tsfTotal = tsfRun.total; tsfPass = tsfRun.pass;
 // ---- Playwright UAT
 let uatTotal = 0, uatPass = 0;
-const uatFile = path.join(verification, 'uat', 'uat-results.json');
+const uatFile = path.join(root, '02_Verification', 'uat', 'uat-results.json');
 if (fs.existsSync(uatFile)) {
   const walk = suite => { for (const s of suite.specs || []) { if ((s.tests || []).every(t => t.status === 'skipped')) continue; /* a skipped spec is not evidence (Playwright reports it as ok) */ uatTotal++; const ok = s.ok === true; if (ok) uatPass++; for (const id of s.title.match(ID) || []) note(id, 'uat', s.title.replace(/\s*\[.*$/, ''), ok); noteExtra(s.title, 'UAT', ok); } (suite.suites || []).forEach(walk); };
   (JSON.parse(fs.readFileSync(uatFile, 'utf8')).suites || []).forEach(walk);
@@ -109,3 +118,4 @@ summary.extras = {total: extras.length, pass: extras.filter(x => x.ok).length};
 fs.writeFileSync(path.join(verification, 'test-execution-report.json'), JSON.stringify({summary, rows, extras}, null, 1) + '\n');
 fs.writeFileSync(path.join(verification, 'test-execution-report.md'), md.join('\n') + '\n');
 console.log(JSON.stringify(summary, null, 1));
+if (js.status !== 0) process.exitCode = 1;

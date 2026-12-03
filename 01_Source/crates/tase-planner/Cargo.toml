@@ -9,7 +9,7 @@
 name = "tase-planner"
 version = "1.1.0"
 edition = "2024"
-license = "MIT"
+license = "AGPL-3.0-only"
 publish = false
 description = "TASE planner: the decision routing, the context trimming, the plan validation and the plan digest"
 

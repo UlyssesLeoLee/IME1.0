@@ -694,13 +694,13 @@ fn parity_redaction_and_restoration() {
             }
         }
     }
-    // two parts of one prompt share one map: both numbered from 1, the last entry of a marker wins (as in the reference)
+    // two parts of one prompt share one map: markers advance monotonically so earlier markers stay distinct
     let shared = doc.get("sharedSet").unwrap();
     let parts = list(shared, "parts");
     let mut all = Vec::new();
     for (p, want) in parts.iter().zip(list(shared, "texts")) {
         let t = p.as_str().unwrap();
-        let (red, map) = secrets::redact(t, &secrets::scan(t, "").findings);
+        let (red, map) = secrets::redact_from(t, &secrets::scan(t, "").findings, all.len());
         if red != want.as_str().unwrap() {
             failures.push(format!("shared part {t:?}"));
         }

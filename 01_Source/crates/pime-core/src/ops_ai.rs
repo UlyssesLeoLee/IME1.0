@@ -567,14 +567,27 @@ fn privacy_assess(req: &Json) -> OpResult {
 fn privacy_redact(session: &mut Session, req: &Json) -> OpResult {
     let text = need_str(req, "text")?;
     let existing = opt_str(req, "redaction")?;
+    let (existing_at, start_index) = match existing {
+        Some(id) => {
+            let pos = session
+                .redactions
+                .iter()
+                .position(|r| r.id == id)
+                .ok_or_else(|| OpError::invalid("redaction"))?;
+            (Some(pos), session.redactions[pos].entries.len())
+        }
+        None => (None, 0),
+    };
     let scanned = secrets::scan(text, "");
-    let (redacted, entries) = secrets::redact(text, &scanned.findings);
-    let at = match existing {
-        Some(id) => session
-            .redactions
-            .iter()
-            .position(|r| r.id == id)
-            .ok_or_else(|| OpError::invalid("redaction"))?,
+    let (redacted, entries) = secrets::redact_from(text, &scanned.findings, start_index);
+    if entries.len() + start_index > MAX_REDACTIONS_PER_SET {
+        return Err(OpError::coded(
+            "PAYLOAD_TOO_LARGE",
+            "too many redacted values",
+        ));
+    }
+    let at = match existing_at {
+        Some(pos) => pos,
         None => {
             if session.redactions.len() >= MAX_REDACTION_SETS {
                 session.redactions.remove(0);
@@ -588,12 +601,6 @@ fn privacy_redact(session: &mut Session, req: &Json) -> OpResult {
         }
     };
     let set = &mut session.redactions[at];
-    if set.entries.len() + entries.len() > MAX_REDACTIONS_PER_SET {
-        return Err(OpError::coded(
-            "PAYLOAD_TOO_LARGE",
-            "too many redacted values",
-        ));
-    }
     let count = entries.len();
     set.entries.extend(entries);
     Ok(vec![

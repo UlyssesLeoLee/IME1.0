@@ -24,7 +24,9 @@ function ensureCert() {
   const fresh = fs.existsSync(keyFile) && fs.existsSync(certFile) && Date.now() - fs.statSync(certFile).mtimeMs < CERT_MAX_AGE_MS;
   if (!fresh) {
     fs.mkdirSync(CERT_DIR, {recursive: true});
-    execFileSync(findOpenssl(), ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', keyFile, '-out', certFile, '-days', '2', '-subj', '/CN=localhost', '-addext', 'subjectAltName=DNS:localhost,IP:127.0.0.1'], {stdio: 'pipe'});
+    const confFile = path.join(CERT_DIR, 'openssl.cnf');
+    fs.writeFileSync(confFile, '[req]\ndistinguished_name = dn\n[dn]\n');
+    execFileSync(findOpenssl(), ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-config', confFile, '-keyout', keyFile, '-out', certFile, '-days', '2', '-subj', '/CN=localhost', '-addext', 'subjectAltName=DNS:localhost,IP:127.0.0.1'], {stdio: 'pipe'});
   }
   cert = {dir: CERT_DIR, keyFile, certFile, key: fs.readFileSync(keyFile), cert: fs.readFileSync(certFile)};
   return cert;
@@ -53,7 +55,23 @@ async function startMock(name, handler) {
       if (plan.hang) return; // never answers: the client must time out or be cancelled
       if (plan.delayMs) await new Promise(r => setTimeout(r, plan.delayMs));
       const status = plan.status || 200;
-      if (status !== 200) { res.writeHead(status, {'content-type': 'application/json', ...(plan.headers || {})}); res.end(JSON.stringify({error: 'mock-error'})); return; }
+      const baseHeaders = {'content-type': 'application/json', ...(plan.headers || {})};
+      if (Array.isArray(plan.chunks)) {
+        res.writeHead(status, baseHeaders);
+        for (const chunk of plan.chunks) {
+          if (res.destroyed || res.writableEnded) return;
+          if (plan.chunkDelayMs) await new Promise(r => setTimeout(r, plan.chunkDelayMs));
+          if (!res.destroyed && !res.writableEnded) res.write(String(chunk));
+        }
+        if (!res.destroyed && !res.writableEnded) res.end();
+        return;
+      }
+      if (plan.rawText !== undefined) {
+        res.writeHead(status, baseHeaders);
+        res.end(String(plan.rawText));
+        return;
+      }
+      if (status !== 200) { res.writeHead(status, baseHeaders); res.end(JSON.stringify(plan.errorBody ?? {error: 'mock-error'})); return; }
       const text = plan.text ?? JSON.stringify(plan.json ?? {});
       const usage = {in: 11, out: 7};
       const payload = family === 'openai-chat' ? {choices: [{message: {content: text}}], usage: {prompt_tokens: usage.in, completion_tokens: usage.out}}

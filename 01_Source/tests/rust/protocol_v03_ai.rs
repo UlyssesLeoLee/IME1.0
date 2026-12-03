@@ -423,11 +423,17 @@ fn privacy_assess_redact_and_restore_keep_the_originals_in_the_core() {
         Some(r1.get("count").and_then(Json::as_i64).unwrap() + 1)
     );
     assert!(!r1.to_json_string().contains("hunter2") && !r2.to_json_string().contains("hunter2"));
-    // every part is numbered from 1, so a marker that two parts share goes to the later one (as in the reference)
+    // multiple redact calls sharing a set advance monotonically without overwriting earlier markers
+    let total = r2.get("total").and_then(Json::as_i64).unwrap();
+    let expected = format!(r#"password = "PIME_REDACTED_{total}""#);
+    assert_eq!(s(&r2, "text"), expected);
     let shared = h.call(&format!(
-        r#"{{"op":"privacy.restore","redaction":"{id}","text":"PIME_REDACTED_1"}}"#
+        r#"{{"op":"privacy.restore","redaction":"{id}","text":"PIME_REDACTED_1 PIME_REDACTED_{total}"}}"#
     ));
-    assert_eq!(s(&shared, "text"), "hunter2hunter2");
+    let restored = s(&shared, "text");
+    assert!(!restored.starts_with("hunter2hunter2"));
+    assert!(restored.ends_with("hunter2hunter2"));
+    assert_eq!(shared.get("unresolved").and_then(Json::as_i64), Some(0));
     let unknown = h.call(&format!(
         r#"{{"op":"privacy.restore","redaction":"{id}","text":"PIME_REDACTED_99"}}"#
     ));

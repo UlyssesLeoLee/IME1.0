@@ -8,7 +8,7 @@
 name = "tase-registry"
 version = "0.1.0"
 edition = "2024"
-license = "MIT"
+license = "AGPL-3.0-only"
 publish = false
 description = "TASE template/asset registry: loads the asset manifests, digests them, applies the approval and license policy and searches the catalog"
 

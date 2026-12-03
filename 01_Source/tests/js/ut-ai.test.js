@@ -326,3 +326,27 @@ test('UT-040 / IT-024 / ST-021 AI results never change the buffer; pausing block
   paused = true; sched.schedule({seq: 2, profileEpoch: 0, documentEpoch: 0}, {}); await timers.advance(1000);
   assert.equal(ran, 1, 'paused: no request');
 });
+
+test('UT-070 / UT-054 readBoundedResponse cancels oversized streams early and decodes chunked UTF-8 cleanly', async () => {
+  let pulls = 0, cancelled = false;
+  const overStream = new ReadableStream({
+    pull(controller) {
+      pulls++;
+      controller.enqueue(new TextEncoder().encode('x'.repeat(60)));
+    },
+    cancel() { cancelled = true; }
+  });
+  await assert.rejects(() => ai.readBoundedResponse(new Response(overStream), 100), e => e.code === 'OUTPUT_INVALID' && e.oversize === true);
+  assert.equal(cancelled, true);
+  assert.ok(pulls <= 2, `should cancel early instead of reading entire stream (pulls=${pulls})`);
+
+  const splitUtf8 = new ReadableStream({
+    start(controller) {
+      controller.enqueue(Uint8Array.of(0xe4, 0xb8));
+      controller.enqueue(Uint8Array.of(0xad));
+      controller.close();
+    }
+  });
+  assert.equal(await ai.readBoundedResponse(new Response(splitUtf8), 100), '中');
+  await assert.rejects(() => ai.readBoundedResponse({text: async () => 'x'.repeat(101)}, 100), e => e.code === 'OUTPUT_INVALID' && e.oversize === true);
+});

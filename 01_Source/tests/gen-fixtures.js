@@ -803,9 +803,10 @@ async function newFixtures() {
       const echoes = [r.text, r.text.replace(/PIME_REDACTED_1/g, 'PIME_REDACTED_9'), r.text + ' PIME_REDACTED_', r.text + ' PIME_REDACTED_10', r.text + ' PIME_REDACTED_01', 'x PIME_REDACTED_1PIME_REDACTED_2 y', 'PIME_REDACTED_1PIME_REDACTED_1', 'no markers', 'PIME_REDACTED_99 and PIME_REDACTED_1'];
       return {text, expect: {text: r.text, map: r.map, count: r.count}, restore: echoes.map(e => ({text: e, expect: secrets.restore(e, r.map)}))};
     });
-    // two parts of one prompt redacted separately share one map: both numbered from 1, the last entry of a marker wins
+    // two parts of one prompt redacted sequentially share one map without overwriting earlier markers
     const partsA = 'api_key = "aaaaaaaaaaaaaaaa"', partsB = 'api_key = "bbbbbbbbbbbbbbbb"\nsecond = sk-abcdefghijklmnopqrstuvwxyz0123';
-    const ra = secrets.redact(partsA, secrets.scan(partsA).findings), rb = secrets.redact(partsB, secrets.scan(partsB).findings);
+    const ra = secrets.redact(partsA, secrets.scan(partsA).findings, 0);
+    const rb = secrets.redact(partsB, secrets.scan(partsB).findings, ra.map.length);
     const shared = [...ra.map, ...rb.map];
     const sharedSet = {parts: [partsA, partsB], texts: [ra.text, rb.text], restore: [ra.text, rb.text, 'PIME_REDACTED_1 PIME_REDACTED_2 PIME_REDACTED_3'].map(t => ({text: t, expect: secrets.restore(t, shared)}))};
     write('privacy-cases.json', {generated_by: 'tests/gen-fixtures.js', assess, redact, sharedSet});

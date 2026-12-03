@@ -12,7 +12,7 @@
 name = "tase-impls"
 version = "0.1.0"
 edition = "2024"
-license = "MIT"
+license = "AGPL-3.0-only"
 publish = false
 description = "TASE standard assets: the Rust implementation of the fifty algorithms of the catalogue, with their tests"
 

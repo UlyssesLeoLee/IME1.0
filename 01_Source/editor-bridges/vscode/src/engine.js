@@ -14,6 +14,7 @@
 //   engine.candidateRows / menuModel / checkEnvironment                        (step 1.3: presentation models; they fall back to the JS modules while the core is down)
 // Every method may return a Promise (Rust) or a plain value (JS): callers always `await`.
 const fs = require('node:fs');
+const path = require('node:path');
 const crypto = require('node:crypto');
 const {CoreProcess} = require('./coreprocess');
 const {PermissionBroker, workspaceToken} = require('./core/grants');
@@ -33,7 +34,7 @@ const uimodel = require('./core/uimodel');
 
 const PROTOCOL_ANY = /^0\.[23]/;   // an optional core (js engine) may speak 0.2 or 0.3
 const PROTOCOL_RUST = /^0\.3/;     // session operations need 0.3
-const START_TIMEOUT_MS = 5000;
+const START_TIMEOUT_MS = 15000;
 const EDIT_TIMEOUT_MS = 30000;     // document-sized requests
 const MAX_REPLY_BYTES = 32 * 1024 * 1024;
 const GRANTS_KEY = 'pime.grants.v1';
@@ -63,7 +64,7 @@ class JsEngine {
         return {action: v.action, scanned: {highest: v.scanned.highest, sensitiveFile: v.scanned.sensitiveFile, blocked: v.scanned.blocked, truncated: v.scanned.truncated}, summary: secretsMod.summarize(v.scanned.findings)};
       },
       redactionSet: () => ({map: [], count: 0}),
-      redact: (text, set) => { const red = secretsMod.redact(text, secretsMod.scan(text, {fileName: ''}).findings); set.map.push(...red.map); set.count = set.map.length; return red.text; },
+      redact: (text, set) => { const red = secretsMod.redact(text, secretsMod.scan(text, {fileName: ''}).findings, set.map.length); set.map.push(...red.map); set.count = set.map.length; return red.text; },
       restore: (text, set) => set.map.length ? secretsMod.restore(text, set.map) : {text, unresolved: 0},
       release: () => {}
     };
@@ -96,7 +97,7 @@ class JsEngine {
   // Optional accelerator: spawn it when configured, forget it when it does not answer a health check.
   start({binary}) {
     this.stop();
-    if (!binary || !fs.existsSync(binary)) return Promise.resolve();
+    if (!binary || typeof binary !== 'string' || !path.isAbsolute(binary) || !fs.existsSync(binary)) return Promise.resolve();
     const drop = () => { if (this.core) { this.core.stop(); this.core = null; } };
     try {
       this.core = new CoreProcess(binary);
@@ -248,10 +249,12 @@ class RustAiClient {
       try {
         // redirect:'error' - the credential header must never follow a redirect to another host
         const response = await this.fetchImpl(prepared.http.url, {method: 'POST', headers: prepared.http.headers, body: JSON.stringify(prepared.http.body), signal: AbortSignal.any(signals), redirect: 'error'});
-        if (!response.ok) outcome = {status: response.status, retry_after: response.headers?.get?.('retry-after')};
-        else {
-          const text = await response.text();
-          outcome = text.length > prepared.max_response_units ? {status: response.status, oversize: true} : {status: response.status, body: text};
+        if (!response.ok) {
+          await aiMod.cancelBody(response);
+          outcome = {status: response.status, retry_after: response.headers?.get?.('retry-after')};
+        } else {
+          const read = await aiMod.readBoundedOutcome(response, prepared.max_response_units);
+          outcome = read.ok ? {status: response.status, body: read.text} : {status: response.status, oversize: true};
         }
       } catch (e) {
         outcome = {transport_error: {name: e && e.name ? String(e.name) : '', code: String((e && (e.code || (e.cause && e.cause.code))) || ''), user_aborted: !!(req.signal && req.signal.aborted)}};
@@ -389,6 +392,7 @@ class RustEngine {
   async start({binary, locale, values}) {
     this.stop(); this.state = 'starting'; this.reason = '';
     if (!binary) return this._unavailable('programmingIme.coreExecutable is empty');
+    if (typeof binary !== 'string' || !path.isAbsolute(binary)) return this._unavailable('programmingIme.coreExecutable must be an absolute path');
     if (!fs.existsSync(binary)) return this._unavailable('programmingIme.coreExecutable does not exist');
     let core;
     try { core = this.core = new CoreProcess(binary, {timeoutMs: START_TIMEOUT_MS, maxBuffer: MAX_REPLY_BYTES, onStop: () => { if (this.core === core) this._unavailable('the core process ended'); }}); }

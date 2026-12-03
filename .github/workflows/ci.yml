@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  windows:
+    name: Windows Verify
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: 01_Source
+    env:
+      CARGO_INCREMENTAL: 0
+      CARGO_TERM_COLOR: always
+      CARGO_TARGET_DIR: ${{ runner.temp }}/pime-cargo-target
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Check Rust formatting (AI/secrets & pime-ipc)
+        run: |
+          rustfmt --edition 2024 --check crates/pime-core/src/ops_ai.rs crates/pime-core/src/secrets.rs tests/rust/parity_ai.rs tests/rust/protocol_v03_ai.rs
+          cargo fmt --manifest-path crates/pime-ipc/Cargo.toml -- --check
+
+      - name: Run Clippy across workspace and standalone crates
+        run: |
+          cargo clippy --workspace --all-targets -- -D warnings
+          cargo clippy --manifest-path crates/pime-ipc/Cargo.toml --all-targets -- -D warnings
+          cargo clippy --manifest-path crates/pime-ai-worker/Cargo.toml --all-targets -- -D warnings
+          cargo clippy --manifest-path crates/pime-tsf/Cargo.toml --all-targets -- -D warnings
+          cargo clippy --manifest-path crates/pime-setup/Cargo.toml --all-targets -- -D warnings
+          cargo clippy --manifest-path crates/pime-agent/Cargo.toml --all-targets -- -D warnings
+          cargo clippy --manifest-path crates/pime-tray/Cargo.toml --all-targets -- -D warnings
+
+      - name: Run core, parity, JS, smoke, IPC, catalog, and setup verification
+        run: |
+          node scripts/collect-implementations.js --check
+          node scripts/validate-tase-catalog.js
+          node tests/run-all.js --syntax --fixtures --golden --rust --js --smoke --ipc --setup
+
+      - name: Run standalone TSF, AI worker, agent, and tray Rust test suites
+        run: |
+          cargo test --manifest-path crates/tase-ime-core/Cargo.toml
+          cargo test --manifest-path crates/pime-tsf/Cargo.toml
+          cargo test --manifest-path crates/pime-ai-worker/Cargo.toml
+          cargo test --manifest-path crates/pime-agent/Cargo.toml
+          cargo test --manifest-path crates/pime-tray/Cargo.toml

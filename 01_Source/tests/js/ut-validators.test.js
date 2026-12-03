@@ -108,5 +108,16 @@ test('UT-065 / UT-020 / UT-076 static: pure modules cannot execute anything', ()
   const cp = fs.readFileSync(path.join(__dirname, '..', '..', 'editor-bridges', 'vscode', 'src', 'coreprocess.js'), 'utf8');
   assert.match(cp, /spawn\(binary, \[\]/, 'no arguments from untrusted data');
   const lang = fs.readFileSync(path.join(__dirname, '..', '..', 'editor-bridges', 'vscode', 'src', 'extension.js'), 'utf8');
-  assert.match(lang, /cfg\(\)\.get\('coreExecutable'\)/, 'the binary path comes from user settings only');
+  assert.match(lang, /globalSetting\(c,\s*'coreExecutable'\)/, 'the binary path comes from user settings only');
+  assert.match(lang, /globalSetting\(cfg\(\),\s*key\)/, 'setObject mutates global settings only');
+  assert.match(lang, /globalSetting\(c,\s*'budget'\)/, 'startCore reads user-level budget only');
+  const rtSrc = fs.readFileSync(path.join(__dirname, '..', '..', 'editor-bridges', 'vscode', 'src', 'runtime.js'), 'utf8');
+  assert.match(rtSrc, /globalSetting\(c,\s*'providers'\)/, 'refreshSettings reads user-level providers only');
+  assert.match(rtSrc, /globalSetting\(c,\s*'scenarios'\)/, 'refreshSettings reads user-level scenarios only');
+  assert.match(rtSrc, /globalSetting\(c,\s*'budget'\)/, 'refreshSettings reads user-level budget only');
+  const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'editor-bridges', 'vscode', 'package.json'), 'utf8'));
+  const props = manifest.contributes.configuration.properties;
+  for (const k of ['engine', 'coreExecutable', 'providers', 'scenarios', 'budget', 'provider', 'endpoint', 'model', 'effort', 'effortCapability']) {
+    assert.equal(props['programmingIme.' + k].scope, 'application', `${k} must be application-scoped`);
+  }
 });

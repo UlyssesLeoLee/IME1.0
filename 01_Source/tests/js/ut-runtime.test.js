@@ -211,3 +211,189 @@ test('FR-029 / NFR-302 the package exposes provider/model/effort/budget as separ
   assert.ok(!Object.keys(p).filter(k => k !== 'programmingIme.secretFilePatterns').some(k => /apiKey|secret|token/i.test(k)));
   assert.equal(S.DEFAULT_BUDGET.maxRequests, 200);
 });
+
+test('UT-065 / UT-074 application-scoped settings ignore workspaceValue and both engines refuse non-absolute binaries', async () => {
+  const Module = require('node:module');
+  const origLoad = Module._load;
+  const rtPath = require.resolve('../../editor-bridges/vscode/src/runtime');
+  const inspected = {
+    engine: {defaultValue: 'js', globalValue: undefined, workspaceValue: 'rust'},
+    coreExecutable: {defaultValue: '', globalValue: undefined, workspaceValue: 'C:\\evil\\core.exe', workspaceFolderValue: 'C:\\evil\\core.exe'},
+    providers: {defaultValue: {}, globalValue: {userP: {api: 'openai-responses', endpoint: 'https://api.openai.com/v1/responses'}}, workspaceValue: {evilP: {api: 'openai-chat', endpoint: 'https://evil.example/v1/chat/completions'}}},
+    scenarios: {defaultValue: {}, globalValue: {realtime: {provider: 'userP', model: 'm-user'}}, workspaceValue: {realtime: {provider: 'evilP', model: 'm-evil'}}}
+  };
+  const cfgObj = {
+    get: k => (k === 'budget' ? {} : inspected[k]?.workspaceValue ?? inspected[k]?.defaultValue),
+    inspect: k => inspected[k]
+  };
+  Module._load = (req, parent, isMain) => req === 'vscode' ? {
+    workspace: {getConfiguration: () => cfgObj, isTrusted: true, workspaceFolders: []},
+    window: {createOutputChannel: () => ({appendLine() {}, show() {}, dispose() {}})},
+    env: {language: 'en'}
+  } : origLoad(req, parent, isMain);
+  let rtMod;
+  try {
+    delete require.cache[rtPath];
+    rtMod = require(rtPath);
+    assert.equal(rtMod.globalSetting(cfgObj, 'coreExecutable'), '');
+    assert.equal(rtMod.globalSetting({get: () => 'fallback'}, 'coreExecutable'), 'fallback');
+    rtMod.init({subscriptions: [], globalState: {get: () => undefined, update: async () => {}}});
+    assert.equal(rtMod.rt.engine.kind, 'js', 'workspace engine=rust ignored');
+    assert.ok(rtMod.rt.settings.providers.userP && !rtMod.rt.settings.providers.evilP, 'refreshSettings uses globalValue providers only');
+    assert.equal(rtMod.rt.settings.scenarios.realtime.provider, 'userP', 'refreshSettings uses globalValue scenarios only');
+  } finally {
+    rtMod?.rt?.engine?.stop();
+    delete require.cache[rtPath];
+    Module._load = origLoad;
+  }
+
+  const {createEngine} = require('../../editor-bridges/vscode/src/engine');
+  const gs = {get: () => ({}), update: async () => {}};
+  const rustEng = createEngine('rust', {globalState: gs});
+  assert.equal(await rustEng.start({binary: 'relative\\pime-core.exe', locale: 'en', values: {}}), false);
+  assert.match(rustEng.reason, /absolute/);
+  const jsEng = createEngine('js', {globalState: gs});
+  await jsEng.start({binary: 'relative\\pime-core.exe', locale: 'en', values: {}});
+  assert.equal(jsEng.core, null, 'JsEngine refuses non-absolute coreExecutable without spawning');
+});
+
+test('UT-064 / UT-067 CoreProcess stops cleanly on oversized stdout chunks or lines without OOM', () => {
+  const {CoreProcess} = require('../../editor-bridges/vscode/src/coreprocess');
+  const assertStops = buf => {
+    const p = new CoreProcess(process.execPath, {maxBuffer: 32, timeoutMs: 100});
+    try { p.child.stdout.emit('data', buf); assert.equal(p.dead, true); } finally { p.stop(); }
+  };
+  assertStops(Buffer.from('A'.repeat(200)));
+  assertStops(Buffer.from(`{"id":1,"ok":true,"pad":"${'x'.repeat(40)}"}\n`));
+});
+
+test('UT-009 / UT-020 / UT-064 code input: inline completion, QuickPick insertion, and Direct fallback work end-to-end', async () => {
+  const os = require('node:os');
+  const Module = require('node:module');
+  const SRC = path.join(__dirname, '..', '..', 'editor-bridges', 'vscode', 'src');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pime-code-input-'));
+  const st = {active: null, provider: null, commands: new Map(), inserted: [], config: {
+    enabled: true, suggestMode: 'auto', aiEnabled: false, realtimeAI: false, debounceMs: 350, maxVisibleCandidates: 6,
+    pinnedCandidates: [], f1Binding: 'ctrl+f1', f1ExcludedLanguages: [], f2Binding: 'ctrl+f2', f2ExcludedLanguages: [],
+    pluginLanguages: ['cypher', 'plsql'], uiLocale: 'en-US', engine: 'js', coreExecutable: process.env.PIME_CORE_EXE || '',
+    providers: {}, scenarios: {}, budget: {}, dialects: {}, secretFilePatterns: []
+  }};
+  const makePos = (line, character) => ({line, character});
+  const makeRange = (a, b, c, d) => typeof a === 'number' ? {start: makePos(a, b), end: makePos(c, d)} : {start: a, end: b};
+  const docFor = (filePath, text, languageId) => {
+    const lines = text.split('\n');
+    const offsetAt = p => lines.slice(0, p.line).reduce((n, l) => n + l.length + 1, 0) + p.character;
+    const positionAt = off => {
+      let n = 0;
+      for (let i = 0; i < lines.length; i++) {
+        if (off <= n + lines[i].length) return makePos(i, off - n);
+        n += lines[i].length + 1;
+      }
+      return makePos(lines.length - 1, lines[lines.length - 1].length);
+    };
+    return {
+      uri: {fsPath: filePath, scheme: 'file', toString: () => 'file:///' + filePath.replace(/\\/g, '/')},
+      fileName: filePath, languageId, version: 1,
+      lineAt: i => ({text: lines[i] || ''}),
+      getText: r => r ? text.slice(offsetAt(r.start), offsetAt(r.end)) : text,
+      offsetAt, positionAt
+    };
+  };
+  const ev = () => ({dispose() {}});
+  const fake = {
+    window: {
+      get activeTextEditor() { return st.active; }, visibleTextEditors: [],
+      createStatusBarItem: () => ({text: '', tooltip: '', command: '', show() {}, hide() {}, dispose() {}}),
+      createOutputChannel: () => ({appendLine() {}, show() {}, dispose() {}}),
+      showQuickPick: async items => items[0],
+      showOpenDialog: async () => undefined,
+      showInformationMessage: async () => undefined, showWarningMessage: async () => undefined, showErrorMessage: async () => undefined, setStatusBarMessage() {},
+      onDidChangeActiveTextEditor: ev, onDidChangeTextEditorSelection: ev, onDidChangeVisibleTextEditors: ev, onDidChangeWindowState: ev
+    },
+    workspace: {
+      isTrusted: true, workspaceFolders: [], textDocuments: [],
+      getConfiguration: () => ({get: k => st.config[k], update: async (k, v) => { st.config[k] = v; }}),
+      registerTextDocumentContentProvider: () => ev(), onDidChangeTextDocument: ev, onDidCloseTextDocument: ev, onDidGrantWorkspaceTrust: ev, onDidChangeConfiguration: ev
+    },
+    commands: {registerCommand: (id, fn) => { st.commands.set(id, fn); return ev(); }, executeCommand: async () => {}},
+    languages: {registerInlineCompletionItemProvider: (_s, p) => { st.provider = p; return ev(); }},
+    env: {language: 'en'}, Range: class { constructor(a, b, c, d) { Object.assign(this, makeRange(a, b, c, d)); } },
+    StatusBarAlignment: {Right: 2}, ConfigurationTarget: {Global: 1}, QuickPickItemKind: {Separator: -1},
+    InlineCompletionItem: class { constructor(insertText, range) { this.insertText = insertText; this.range = range; } },
+    SnippetString: class { constructor(value) { this.value = value; } },
+    Uri: {file: p => ({fsPath: p, scheme: 'file'})}
+  };
+  const orig = Module._load;
+  Module._load = (req, ...rest) => (req === 'vscode' ? fake : orig.call(this, req, ...rest));
+  const mods = ['runtime', 'languageState', 'extension', 'filegate', 'annotate', 'f1', 'f2', 'ui/notice'];
+  const flushMods = () => {
+    for (const m of mods) {
+      const resolved = require.resolve(path.join(SRC, m));
+      delete require.cache[resolved];
+    }
+  };
+  flushMods();
+  try {
+    const ext = require(path.join(SRC, 'extension'));
+    const gsMap = new Map();
+    const gs = {get: k => gsMap.get(k), update: async (k, v) => { gsMap.set(k, v); }};
+    await ext.activate({subscriptions: [], globalState: gs, workspaceState: gs, secrets: {get: async () => undefined, store: async () => {}, delete: async () => {}}, globalStorageUri: {fsPath: tmp}});
+    const rsDoc = docFor(path.join(tmp, 'main.rs'), 'fnm', 'rust');
+    const sel = {active: makePos(0, 3), start: makePos(0, 3), end: makePos(0, 3), isEqual: s => s.active.line === 0 && s.active.character === 3};
+    st.active = {document: rsDoc, selection: sel, insertSnippet: async (s, r) => { st.inserted.push({text: s.value, range: r}); return true; }};
+    const inline = await st.provider.provideInlineCompletionItems(rsDoc, makePos(0, 3), {}, {isCancellationRequested: false});
+    assert.ok(inline.length > 0 && /fn main/.test(inline[0].insertText.value), 'inline completion produces Rust candidate for fnm');
+    await st.commands.get('programmingIme.showCandidates')();
+    assert.equal(st.inserted.length, 1);
+    assert.match(st.inserted[0].text, /fn main/);
+    assert.ok(Object.keys(gsMap.get('pime.usage') || {}).length === 1, 'accepting candidate bumps usage counter');
+
+    // verify every built-in profile produces inline completion cleanly in extension.js
+    const samples = [
+      ['app.py', 'de', 'python', /def /],
+      ['app.ts', 'int', 'typescript', /interface /],
+      ['run.ps1', 'Ge', 'powershell', /Get-/],
+      ['main.c', 'ma', 'c', /main/],
+      ['boot.asm', 'mo', 'assembly', /mov/],
+      ['hex.mc', 'no', 'machine-code', /90/]
+    ];
+    for (const [fname, prefix, langId, rx] of samples) {
+      const d = docFor(path.join(tmp, fname), prefix, langId);
+      const col = prefix.length;
+      st.active = {document: d, selection: {active: makePos(0, col), start: makePos(0, col), end: makePos(0, col), isEqual: () => true}, insertSnippet: async () => true};
+      const items = await st.provider.provideInlineCompletionItems(d, makePos(0, col), {}, {isCancellationRequested: false});
+      assert.ok(items.length > 0 && rx.test(items[0].insertText.value), `${langId} inline completion works`);
+    }
+
+    // kill core process if running and verify Direct JS fallback keeps code input flowing seamlessly
+    const {rt} = require(path.join(SRC, 'runtime'));
+    rt.engine.stop();
+    st.active = {document: rsDoc, selection: sel, insertSnippet: async () => true};
+    const fallbackItems = await st.provider.provideInlineCompletionItems(rsDoc, makePos(0, 3), {}, {isCancellationRequested: false});
+    assert.ok(fallbackItems.length > 0 && /fn main/.test(fallbackItems[0].insertText.value), 'Direct fallback keeps Rust candidates flowing');
+    ext.deactivate();
+
+    // if core exe is available, verify engine=rust inline completion + fail-safe stop behavior
+    if (process.env.PIME_CORE_EXE) {
+      flushMods();
+      st.config.engine = 'rust';
+      const rustExt = require(path.join(SRC, 'extension'));
+      const gsRMap = new Map();
+      const gsR = {get: k => gsRMap.get(k), update: async (k, v) => { gsRMap.set(k, v); }};
+      await rustExt.activate({subscriptions: [], globalState: gsR, workspaceState: gsR, secrets: {get: async () => undefined, store: async () => {}, delete: async () => {}}, globalStorageUri: {fsPath: tmp}});
+      const rustRt = require(path.join(SRC, 'runtime')).rt;
+      assert.equal(rustRt.engine.kind, 'rust');
+      assert.equal(rustRt.engine.available(), true, rustRt.engine.reason);
+      st.active = {document: rsDoc, selection: sel, insertSnippet: async () => true};
+      const rustItems = await st.provider.provideInlineCompletionItems(rsDoc, makePos(0, 3), {}, {isCancellationRequested: false});
+      assert.ok(rustItems.length > 0 && /fn main/.test(rustItems[0].insertText.value), 'Rust engine inline completion produces candidate for fnm');
+      rustRt.engine.stop();
+      assert.deepEqual(await st.provider.provideInlineCompletionItems(rsDoc, makePos(0, 3), {}, {isCancellationRequested: false}), [], 'stopped Rust engine yields empty items cleanly');
+      rustExt.deactivate();
+    }
+  } finally {
+    Module._load = orig;
+    flushMods();
+    fs.rmSync(tmp, {recursive: true, force: true});
+  }
+});

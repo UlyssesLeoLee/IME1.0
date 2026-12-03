@@ -3,7 +3,7 @@
   "version": "0.3.2",
   "private": true,
   "description": "Playwright (Electron) user-acceptance tests driving the real VS Code with the Programming IME extension",
-  "license": "MIT",
+  "license": "AGPL-3.0-only",
   "scripts": {
     "test": "playwright test",
     "test:headed": "playwright test --headed"

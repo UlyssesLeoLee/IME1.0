@@ -268,6 +268,93 @@ test('ANN-66 redaction: one redaction of the whole file, the request is built fr
   assert.equal(closed.requests(), 0, 'closing the sensitive-data dialog is "no"'); assert.equal(closed.tab().status, 'idle');
 });
 
+test('ANN-66b redaction covers user intent in F1 annotate requests and honors sensitivityGate choices', async () => {
+  const secret = 'sk-abcdefghijklmnopqrstuvwxyz0123';
+  // High-risk secret in intent alone (plain file) still triggers modal and uses shared redaction set + <redacted> mask
+  const h = rig({config: {f1AnnotateOnOpen: false}, reply: () => replyOf([1, 'Uses PIME_REDACTED_1 here.'])});
+  await h.open(atText(RUST, 'n += 1', 3));
+  await h.send({type: 'generate', intent: `explain using key ${secret}`});
+  assert.equal(h.requests(), 1);
+  assert.ok(h.ui.dialogs.some(d => /Possible secrets found/.test(d.msg)), 'high-risk secret in intent prompts sensitivity modal');
+  assert.ok(!h.wire().includes(secret), 'intent secret must never hit wire');
+  assert.ok(h.input().intent.includes('PIME_REDACTED_1'), 'intent carries redaction marker');
+  assert.ok(h.tab().notes.some(n => /^1 secret-like value\(s\) were redacted/.test(n)), 'set.count includes intent redaction');
+  assert.ok(h.f1.current().tabs.annotate.proposed.includes('<redacted>'), 'reply marker is masked to <redacted>');
+
+  // Shared set with SECRET_FILE advances monotonically (file gets _1, intent gets _2, total note = 2)
+  const shared = rig({text: SECRET_FILE, config: {f1AnnotateOnOpen: false}, reply: () => replyOf([1, 'c'])});
+  await shared.open(atText(SECRET_FILE, 'login(', 2));
+  await shared.send({type: 'generate', intent: 'password = "secondsecretvalue99"'});
+  assert.ok(!shared.wire().includes('hunter2hunter2') && !shared.wire().includes('secondsecretvalue99'));
+  assert.ok(shared.input().file.includes('PIME_REDACTED_1'));
+  assert.ok(shared.input().intent.includes('PIME_REDACTED_2'), `expected monotonic PIME_REDACTED_2, got ${shared.input().intent}`);
+  assert.ok(shared.tab().notes.some(n => /^2 secret-like value\(s\) were redacted/.test(n)));
+
+  // Declining high-risk intent sends nothing
+  const declined = rig({config: {f1AnnotateOnOpen: false}});
+  declined.ui.choose.sensitive = undefined;
+  await declined.open(atText(RUST, 'n += 1', 3));
+  await declined.send({type: 'generate', intent: `inspect ${secret}`});
+  assert.equal(declined.requests(), 0);
+});
+
+test('UT-062 / ANN-86 F1 full and insert redact selectionText (including partial and >4000 boundary spans) and intent cleanly', async () => {
+  const key = 'sk-abcdefghijklmnopqrstuvwxyz0123';
+  const code = `const k = "${key}";\nfn helper() {\n  let x = 1;\n}\n`;
+  const h = rig({
+    config: {f1Mode: 'edit'},
+    text: code,
+    reply: input => (input.currentFile ? {fullFile: input.currentFile, explanation: 'ok'} : {insertCandidates: ['// ok\n']})
+  });
+  // Select strictly inside the key ("cdefghijklmnopqrs", without the sk- prefix) + intent with another secret
+  await h.open(atText(code, 'cdef'), atText(code, 'qrst'));
+  await h.send({type: 'generate', intent: 'password = "hunter2hunter2"'});
+  assert.ok(h.requests() >= 2, `expected full and insert requests, got ${h.requests()}`);
+  const wire = h.wire();
+  assert.ok(!wire.includes('cdefghijk') && !wire.includes(key), 'mid-token selection must redact instead of leaking fragment');
+  assert.ok(!wire.includes('hunter2hunter2'), 'intent secret must never hit wire');
+  assert.ok(h.tab('full').notes.some(n => /^2 secret-like value\(s\) were redacted/.test(n)), 'runFull must not double-count selection secrets');
+
+  // > 4000-char selection straddling a secret at offset ~4000 still redacts intact and never splits PIME_REDACTED_n
+  const pad = 'let v = 1;\n'.repeat(364); // 364 * 11 = 4004 chars
+  const longCode = `${pad}const token = "${key}";\n`;
+  const g = rig({
+    config: {f1Mode: 'edit'},
+    text: longCode,
+    reply: input => (input.currentFile ? {fullFile: input.currentFile, explanation: 'ok'} : {insertCandidates: ['// ok\n']})
+  });
+  await g.open(atText(longCode, 'let v', 0), atText(longCode, '";\n', 3));
+  await g.send({type: 'generate', intent: ''});
+  assert.ok(!g.wire().includes('sk-abc') && !g.wire().includes(key), 'secret straddling 4000-char limit must not leak');
+});
+
+test('UT-048 / UT-054 / ANN-87 F1 applyInsert fails closed when document is hidden and previews clear on closeSession', async () => {
+  const h = rig({
+    config: {f1Mode: 'edit'},
+    text: RUST,
+    reply: input => (input.currentFile ? {fullFile: RUST.replace('let mut n = 0;', 'let mut n = 0; // p05'), explanation: 'ok'} : {insertCandidates: ['// inserted\n']})
+  });
+  h.f1.registerPreviewProvider({subscriptions: []});
+  await h.open(atText(RUST, 'n += 1', 3));
+  await h.send({type: 'generate', intent: ''});
+  assert.equal(h.tab('full').status, 'ready');
+  assert.equal(h.tab('insert').status, 'ready');
+  await h.send({type: 'openDiff', tab: 'full'});
+  const diffCmd = h.ui.commands.find(c => c[0] === 'vscode.diff');
+  assert.ok(diffCmd, 'openDiff invokes vscode.diff');
+  const previewUri = diffCmd[2];
+  const provider = h.ui.providers.get('pime-preview');
+  assert.ok(provider.provideTextDocumentContent(previewUri).includes('// p05'), 'preview cached while open');
+
+  const candId = h.tab('insert').candidates[0].id;
+  h.vscode.window.visibleTextEditors = [];
+  await h.send({type: 'applyInsert', id: candId});
+  assert.equal(h.doc.text, RUST, 'applyInsert must fail closed when no visible editor shows the document');
+
+  h.ui.panels.at(-1).dispose();
+  assert.equal(provider.provideTextDocumentContent(previewUri), '', 'preview entry must be freed when session closes');
+});
+
 test('ANN-67 redaction that changes the number of lines is refused before anything is sent', async () => {
   const h = rig({text: SECRET_FILE, config: {f1AnnotateOnOpen: false}});
   const real = h.rt.engine.privacy.redact;
@@ -667,6 +754,18 @@ test('ANN-81 helpers: line counting and cutting keep the line breaks, markers be
   assert.deepEqual(f1mod.resolveTarget({profile: 'rust', text: ' \n', start: 0, end: 0}), {ok: false, reason: 'empty-document'});
   const small = f1mod.resolveTarget({profile: 'rust', dialect: {}, text: RUST, start: atText(RUST, 'n += 1', 3), end: atText(RUST, 'n += 1', 3)}, 30);
   assert.equal(small.tooLarge, true); assert.equal(small.allowed.length, 0);
+  // multi-line PEM block collapsed into one marker still slices before/after accurately
+  const pemOrig = 'const a = 1;\n-----BEGIN PRIVATE KEY-----\nLINE1\nLINE2\n-----END PRIVATE KEY-----\nconst b = 2;';
+  const pemRed = 'const a = 1;\nPIME_REDACTED_1\nconst b = 2;';
+  const bIdx = pemOrig.indexOf('const b');
+  assert.equal(f1mod.sliceRedactedRange(pemOrig, pemRed, bIdx, pemOrig.length), 'const b = 2;');
+  assert.equal(f1mod.sliceRedactedRange(pemOrig, pemRed, 0, pemOrig.indexOf('\n-----')), 'const a = 1;');
+  // adjacent markers without separator map cleanly without falling back to whole line
+  const adjOrig = 'x=sk-11111111111111111111sk-22222222222222222222;tail';
+  const adjRed = 'x=PIME_REDACTED_1PIME_REDACTED_2;tail';
+  assert.equal(f1mod.sliceRedactedRange(adjOrig, adjRed, adjOrig.indexOf(';tail'), adjOrig.length), ';tail');
+  assert.equal(f1mod.sliceRedactedRange(adjOrig, adjRed, 2, adjOrig.indexOf(';')), 'PIME_REDACTED_1PIME_REDACTED_2');
+  assert.equal(f1mod.clampWithoutSplittingMarker('abPIME_REDACTED_1cd', 6), 'ab');
 });
 
 // ---------------------------------------------------------------- the page (fake DOM)

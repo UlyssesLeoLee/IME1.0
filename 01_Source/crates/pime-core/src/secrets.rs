@@ -509,6 +509,16 @@ pub struct Redacted {
 /// Replaces the findings with `PIME_REDACTED_n` markers (numbered from 1 in this call). Overlapping findings are
 /// covered by the first one.
 pub fn redact(text: &str, findings: &[Finding]) -> (String, Vec<Redacted>) {
+    redact_from(text, findings, 0)
+}
+
+/// Replaces findings with `PIME_REDACTED_n` markers numbered from `start_index + 1` so multiple parts sharing one
+/// redaction set assign disjoint markers.
+pub fn redact_from(
+    text: &str,
+    findings: &[Finding],
+    start_index: usize,
+) -> (String, Vec<Redacted>) {
     let t: Vec<char> = text.chars().collect();
     let mut out = String::new();
     let mut map = Vec::new();
@@ -517,7 +527,7 @@ pub fn redact(text: &str, findings: &[Finding]) -> (String, Vec<Redacted>) {
         if f.start < cursor {
             continue; // overlapping finding already covered
         }
-        let marker = format!("PIME_REDACTED_{}", map.len() + 1);
+        let marker = format!("PIME_REDACTED_{}", start_index + map.len() + 1);
         out.extend(&t[cursor..f.start]);
         out.push_str(&marker);
         map.push(Redacted {

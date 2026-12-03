@@ -7,18 +7,17 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {createEngine} = require('../../editor-bridges/vscode/src/engine');
-const {makeFetch, okJson, httpError, responsesBody, chatBody, FakeTimers, sleep} = require('./helpers');
+const {makeFetch, okJson, httpError, responsesBody, chatBody, anthropicBody, makeMemento, FakeTimers, sleep} = require('./helpers');
 
 const EXE = process.env.PIME_CORE_EXE;
 const skip = EXE && fs.existsSync(EXE) ? false : 'set PIME_CORE_EXE to a built pime-core to run the Rust engine tests';
-const store = () => { const m = new Map(); return {get: k => m.get(k), update: (k, v) => { m.set(k, v); return Promise.resolve(); }}; };
 const KEY = 'mock-key-test-123';
 const WORKSPACE = ['file:///w'];
 const settle = () => sleep(60);
 
 async function engines(values = {}) {
-  const js = createEngine('js', {globalState: store()});
-  const rust = createEngine('rust', {globalState: store()});
+  const js = createEngine('js', {globalState: makeMemento()});
+  const rust = createEngine('rust', {globalState: makeMemento()});
   assert.equal(await rust.start({binary: EXE, locale: 'en-US', values}), true, rust.reason);
   return {js, rust};
 }
@@ -34,7 +33,6 @@ const outcome = async (client, req) => {
   catch (e) { return {ok: false, code: e.code, message: e.message, retryable: e.retryable, userAction: e.userAction, retryAfterSec: e.retryAfterSec, detail: e.detail}; }
 };
 const fresh = extra => ({state: 'supported', supported: ['low', 'medium', 'high'], checkedAt: new Date().toISOString(), ...extra});
-const anthropicBody = text => ({content: [{type: 'text', text}], usage: {input_tokens: 7, output_tokens: 3}});
 
 test('AI engine: the same request goes out and the same result or error comes back in both engines (UT-033/035/036, API-01)', {skip}, async () => {
   const {js, rust} = await engines();
@@ -190,10 +188,19 @@ test('AI engine: redaction keeps the originals in the engine and restores a repl
   assert.deepEqual(await rust.privacy.restore(rr, sr), js.privacy.restore(rj, sj));
   assert.equal((await rust.privacy.restore(rr, sr)).text, src);
   assert.equal((await rust.privacy.restore('PIME_REDACTED_99', sr)).unresolved, 1);
-  // two parts of one prompt share the set: numbering restarts, the later marker wins (as in the reference)
+  // two parts of one prompt share the set: numbering advances monotonically so earlier markers are never overwritten
+  const firstCount = sj.count;
   const p2 = 'password = "hunter2hunter2"';
-  assert.equal(await rust.privacy.redact(p2, sr), js.privacy.redact(p2, sj));
-  assert.deepEqual(await rust.privacy.restore('PIME_REDACTED_1 PIME_REDACTED_2', sr), js.privacy.restore('PIME_REDACTED_1 PIME_REDACTED_2', sj));
+  const r2r = await rust.privacy.redact(p2, sr), r2j = js.privacy.redact(p2, sj);
+  assert.equal(r2r, r2j);
+  assert.notEqual(r2j, 'password = "PIME_REDACTED_1"');
+  assert.equal(r2j, `password = "PIME_REDACTED_${firstCount + 1}"`);
+  const probe = `PIME_REDACTED_1 PIME_REDACTED_${firstCount + 1}`;
+  const restR = await rust.privacy.restore(probe, sr);
+  const restJ = js.privacy.restore(probe, sj);
+  assert.deepEqual(restR, restJ);
+  assert.equal(restR.unresolved, 0);
+  assert.equal(restR.text, 'sk-abcdefghijklmnopqrstuvwxyz0123 hunter2hunter2');
   await rust.privacy.release(sr);
   assert.equal(sr.id, null); assert.equal(sr.count, 0);
   assert.deepEqual(await rust.privacy.restore('PIME_REDACTED_1', sr), {text: 'PIME_REDACTED_1', unresolved: 0}, 'an empty set restores nothing');

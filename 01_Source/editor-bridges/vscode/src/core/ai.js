@@ -168,17 +168,17 @@ class AiClient {
         response = await this.fetchImpl(url.toString(), {method: 'POST', headers: built.headers, body: JSON.stringify(built.body), signal: AbortSignal.any(signals), redirect: 'error'});
         if (!response.ok) {
           this.budget.settle(ticket, null);
+          await cancelBody(response);
           const retry = Number(response.headers?.get?.('retry-after'));
           const err = mapHttpStatus(response.status, Number.isFinite(retry) ? retry : undefined);
           if (err.code === 'AI_RATE_LIMIT') this.cooldownUntil = this.now() + (Number.isFinite(retry) && retry > 0 ? retry * 1000 : 30000);
           throw err;
         }
-        text = await response.text();
+        text = await readBoundedResponse(response, MAX_RESPONSE_BYTES);
       } catch (e) {
         this.budget.settle(ticket, null);
         throw e.code && e.name === 'PimeError' ? e : mapFetchError(e, req.signal);
       } finally { this.inFlight--; clearTimeout(timer); }
-      if (text.length > MAX_RESPONSE_BYTES) { this.budget.settle(ticket, null); throw fail('OUTPUT_INVALID', 'response too large'); }
       let json;
       try { json = JSON.parse(text); } catch { this.budget.settle(ticket, null); throw fail('OUTPUT_INVALID', 'response is not JSON'); }
       const parsed = family.parse(json);
@@ -252,7 +252,44 @@ function parseModelResult(raw, {task = 'full', baseline = '', currentFile = ''} 
   return out;
 }
 
+const cancelBody = response => response?.body?.cancel?.().catch(() => {});
+
+/** Reads a fetch Response body incrementally; returns {ok: true, text} or {ok: false, oversize: true}. */
+async function readBoundedOutcome(response, maxUnits) {
+  const maxBytes = maxUnits * 4;
+  if (!response?.body || typeof response.body.getReader !== 'function') {
+    const text = await response.text();
+    return text.length > maxUnits ? {ok: false, oversize: true} : {ok: true, text};
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder('utf-8', {fatal: false});
+  const cancelOversize = async () => { await reader.cancel().catch(() => {}); return {ok: false, oversize: true}; };
+  let out = '', totalBytes = 0;
+  try {
+    for (;;) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      totalBytes += value.byteLength || value.length || 0;
+      if (totalBytes > maxBytes) return await cancelOversize();
+      out += decoder.decode(value, {stream: true});
+      if (out.length > maxUnits) return await cancelOversize();
+    }
+    out += decoder.decode();
+    return out.length > maxUnits ? {ok: false, oversize: true} : {ok: true, text: out};
+  } finally {
+    try { reader.releaseLock(); } catch {}
+  }
+}
+
+/** Reads a fetch Response body incrementally and throws OUTPUT_INVALID if byte or UTF-16 length exceeds maxUnits. */
+async function readBoundedResponse(response, maxUnits) {
+  const res = await readBoundedOutcome(response, maxUnits);
+  if (!res.ok) throw Object.assign(fail('OUTPUT_INVALID', 'response too large'), {oversize: true});
+  return res.text;
+}
+
 module.exports = {
   EFFORT_LEVELS, MAX_TOKENS_PARAMS, ANTHROPIC_VERSION, FAMILIES, effectiveCapability, negotiateEffort, checkEndpoint, mapHttpStatus, mapFetchError, Budget, estimateTokens,
-  AiClient, INSTRUCTIONS, buildPrompt, parseModelResult, LIMIT
+  AiClient, INSTRUCTIONS, buildPrompt, parseModelResult, cancelBody, readBoundedOutcome, readBoundedResponse, LIMIT
 };

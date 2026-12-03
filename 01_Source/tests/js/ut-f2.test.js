@@ -8,7 +8,7 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const {core, makeFetch, okJson, responsesBody, sleep} = require('./helpers');
+const {core, makeFetch, okJson, responsesBody, makeMemento, sleep} = require('./helpers');
 const {createEngine} = require('../../editor-bridges/vscode/src/engine');
 const f2mod = require('../../editor-bridges/vscode/src/f2');
 const {TransientNotice} = require('../../editor-bridges/vscode/src/ui/notice');
@@ -20,7 +20,6 @@ const root = path.join(__dirname, '..', '..', 'editor-bridges', 'vscode');
 const SENTINEL = 'CLIPBOARD-BEFORE-F2';
 const ONCE = 'Authorize this request', WORKSPACE = 'Authorize for this workspace (24 h)';
 const HEADS = ['Who', 'What', 'When', 'Where', 'Why', 'How'];
-const store = () => { const m = new Map(); return {get: k => m.get(k), update: (k, v) => { m.set(k, v); return Promise.resolve(); }}; };
 
 // ---------------------------------------------------------------- fixtures
 const RUST = 'fn read_port(s: &str) -> u16 {\n    s.parse::<u16>().unwrap()\n}\n\nfn main() {\n    println!("{}", read_port("80"));\n}\n';
@@ -48,7 +47,7 @@ function rig({reply = CODE_REPLY, language = 'rust', handler = null, noticeImpl 
   const st = {enabled: true, aiEnabled: true, trusted: true, locale: 'en-US', key: {'pime-key:mock': 'KEY-123456'}, language};
   const ui = {warnings: [], errors: [], infos: [], dialogs: [], progress: [], toasts: [], dismissed: 0, handlers: [], choose: {consent: ONCE, sensitive: 'Redact and send'}, log: []};
   const clip = {text: SENTINEL, writes: []};
-  const engine = createEngine('js', {globalState: store()});
+  const engine = createEngine('js', {globalState: makeMemento()});
   const diagnostics = new Diagnostics();
   const workspaceId = () => engine.workspaceKey(['file:///w']);
   const authorize = async req => {

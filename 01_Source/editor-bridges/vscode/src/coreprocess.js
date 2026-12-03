@@ -12,16 +12,26 @@ class CoreProcess {
     this.pending = new Map(); this.buffer = ''; this.dead = false; this.nextId = 1; this.timeoutMs = timeoutMs; this.maxBuffer = maxBuffer; this.onStop = onStop;
     this.decoder = new StringDecoder('utf8'); // a multi-byte character can be split between two chunks
     this.child = spawn(binary, [], {stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true});
-    this.child.stdout.on('data', bytes => {
-      this.buffer += this.decoder.write(bytes);
-      let i;
-      while ((i = this.buffer.indexOf('\n')) >= 0) {
-        const line = this.buffer.slice(0, i); this.buffer = this.buffer.slice(i + 1);
-        let msg; try { msg = JSON.parse(line); } catch { continue; }
+    this.child.stdout.on('data', raw => {
+      const bytes = Buffer.isBuffer(raw) ? raw : Buffer.from(raw);
+      let start = 0;
+      while (!this.dead && start < bytes.length) {
+        const nl = bytes.indexOf(10, start);
+        const slice = nl < 0 ? bytes.subarray(start) : bytes.subarray(start, nl);
+        if (Buffer.byteLength(this.buffer) + slice.length > this.maxBuffer * 4) { this._abortBuffer(); return; }
+        const chunk = this.buffer + this.decoder.write(slice);
+        if (nl < 0) {
+          this.buffer = chunk;
+          if (this.buffer.length > this.maxBuffer) { this._abortBuffer(); }
+          return;
+        }
+        start = nl + 1;
+        this.buffer = '';
+        if (chunk.length > this.maxBuffer) { this._abortBuffer(); return; }
+        let msg; try { msg = JSON.parse(chunk); } catch { continue; }
         const p = this.pending.get(msg.id);
         if (p) { this.pending.delete(msg.id); p.resolve(msg); }
       }
-      if (this.buffer.length > this.maxBuffer) this.stop();
     });
     this.child.stdin.on('error', () => this.stop()); // EPIPE after the core died
     this.child.on('error', () => this.stop());
@@ -40,6 +50,7 @@ class CoreProcess {
       catch (e) { clearTimeout(timer); this.pending.delete(id); reject(e); }
     });
   }
+  _abortBuffer() { this.buffer = ''; this.stop(); }
   stop() {
     if (this.dead) return;
     this.dead = true;

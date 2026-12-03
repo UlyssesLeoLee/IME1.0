@@ -5,9 +5,9 @@
 # libraries, so no MSVC, Windows SDK or binutils is needed. See docs/VERSIONS.md.
 [package]
 name = "pime-tsf"
-version = "0.3.4"
+version = "0.3.5"
 edition = "2024"
-license = "MIT"
+license = "AGPL-3.0-only"
 publish = false
 # The integration test scripts live in 01_Source/tests/tsf (one home for every test script, like tests/rust for
 # pime-core and tests/setup for pime-setup). autotests = false keeps cargo from looking anywhere else.

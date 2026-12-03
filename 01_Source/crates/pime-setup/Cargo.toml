@@ -6,9 +6,9 @@
 # without one.
 [package]
 name = "pime-setup"
-version = "0.3.4"
+version = "0.3.5"
 edition = "2024"
-license = "MIT"
+license = "AGPL-3.0-only"
 publish = false
 # all test scripts live in 01_Source/tests (see tests/README.md)
 autotests = false

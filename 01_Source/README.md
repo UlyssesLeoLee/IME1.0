@@ -56,9 +56,9 @@ node tests/run-all.js --report     # 显式：重写 02_Verification 的 UT/IT/S
 node tests/gen-fixtures.js --write # 显式：有意修改行为后才重新生成黄金夹具（默认只比对）
 ```
 
-UAT 需要 VS Code 和 OpenSSL（Git for Windows 自带）；Rust 构建输出在 `CARGO_TARGET_DIR`（默认系统临时目录），Rust 引擎的 UAT 证据写到临时目录，不覆盖 `02_Verification/uat/`。
+UAT 需要 VS Code 和 OpenSSL（`mock-provider.js` 会生成临时 `openssl.cnf`）；Rust 构建输出在 `CARGO_TARGET_DIR`（默认系统临时目录），Rust 引擎的 UAT 证据写到临时目录，不覆盖 `02_Verification/uat/`。
 
-Rust 核心可选接入扩展：构建 `pime-core`，把 `programmingIme.coreExecutable` 指向它（只配置可信二进制）。
+Rust 核心可选接入扩展：构建 `pime-core`，在用户级设置把 `programmingIme.coreExecutable` 指向它（仅接受绝对路径；`engine`/`coreExecutable`/`providers`/`scenarios` 均为 `application` 作用域，工作区设置不可覆盖）。
 `programmingIme.engine`：`js`（默认）= 内置 JS 引擎，核心只加速本地候选（协议 0.2 或 0.3 的 `predict`），任何故障自动回退到 JS；
 `rust` = **必须**有可用的核心（协议 0.3），核心缺失或中途停止时显示“core unavailable”并停用 IME 功能（不回退到 JS，VS Code 自身输入不受影响）。修改后需重新加载窗口。
 用 Rust 引擎跑用户验收：`node tests/run-all.js --uat-rust`（见 `tests/uat/README.md`）。迁移进度见 `docs/RUST_MIGRATION_PLAN.md` 第 13 节。
@@ -71,4 +71,4 @@ Rust 核心可选接入扩展：构建 `pime-core`，把 `programmingIme.coreExe
 
 ## 6. 许可
 
-原型源代码为 MIT 许可；不含 Rime/Espanso 等 GPL 项目源码。
+仓库遵循根目录 `LICENSE`（GNU Affero General Public License v3.0 / `AGPL-3.0-only`）；不含 Rime/Espanso 等其他 GPL 项目源码。

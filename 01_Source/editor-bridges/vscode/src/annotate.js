@@ -90,7 +90,7 @@ function createAnnotation(env) {
         else if (once) await rt.broker.consume(g.id); // the directory-names grant is consumed by this one request
       }
     }
-    const symbolsHere = await rt.engine.symbols.extract(info.language, fileText, 60);
+    const symbolsHere = await rt.engine.symbols.extract(info.language, sent, 60);
     const dirSyms = needDirectory ? await directorySymbols(doc) : [];
     const prompt = await rt.engine.annotate.prompt({language: info.language, dialect: info.dialect, locale: rt.locale, comment: w.comment, graph: w.graph, fileName: path.basename(doc.fileName),
       fileText: sent, snippet: template, line: position.line + 1, currentSymbols: symbolsHere, directorySymbols: dirSyms});

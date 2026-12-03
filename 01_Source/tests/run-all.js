@@ -77,7 +77,7 @@ try {
 
 // A freshly linked binary can be refused once (the scanner of the machine, or a locked file). That is not a failure
 // of the code, so the run is repeated (D-138: the old check only knew "os error 5" and did not see the other forms).
-const CANNOT_EXECUTE = /os error 5|could not execute process|never executed|no such file or directory|could not be started/i;
+const CANNOT_EXECUTE = /os error 5|LNK1104|permission denied|could not execute process|never executed|no such file or directory|could not be started/i;
 // The machine ran out of memory while compiling ("rustc-LLVM ERROR: out of memory", "Allocation failed", the
 // Win32 error 1455 "the paging file is too small"): that is the machine, not the code (D-180). The other
 // applications of the machine come and go, so the step is tried again after a longer pause instead of turning

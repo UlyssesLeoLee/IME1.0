@@ -2,7 +2,7 @@
 const vscode = require('vscode');
 const fs = require('node:fs');
 const path = require('node:path');
-const {rt, cfg, L, errorText, enabled, aiEnabled, workspaceId, refreshSettings, grantProviderId, init} = require('./runtime');
+const {rt, cfg, globalSetting, L, errorText, enabled, aiEnabled, workspaceId, refreshSettings, grantProviderId, init} = require('./runtime');
 const lang = require('./languageState');
 const f1 = require('./f1');
 const f2 = require('./f2');
@@ -292,7 +292,7 @@ async function managePermissions() {
   updateStatus();
 }
 async function setObject(key, mutate) {
-  const current = JSON.parse(JSON.stringify(cfg().get(key) || {}));
+  const current = JSON.parse(JSON.stringify(globalSetting(cfg(), key) || {}));
   mutate(current);
   await cfg().update(key, current, vscode.ConfigurationTarget.Global);
   refreshSettings();
@@ -435,10 +435,10 @@ async function importPluginPacks() {
 async function migrateOldSettings() {
   if (rt.ctx.globalState.get('pime.settingsSchema') === settingsMod.SCHEMA_VERSION) return;
   const c = cfg();
-  const old = {provider: c.get('provider'), endpoint: c.get('endpoint'), model: c.get('model'), effort: c.get('effort'), effortCapability: c.get('effortCapability')};
+  const old = {provider: globalSetting(c, 'provider'), endpoint: globalSetting(c, 'endpoint'), model: globalSetting(c, 'model'), effort: globalSetting(c, 'effort'), effortCapability: globalSetting(c, 'effortCapability')};
   const hasOld = old.model || (old.provider && old.provider !== 'openai') || (old.effort && old.effort !== 'auto');
   try {
-    if (hasOld && !Object.keys(c.get('scenarios') || {}).length) {
+    if (hasOld && !Object.keys(globalSetting(c, 'scenarios') || {}).length) {
       const m = settingsMod.migrateV0(old);
       await c.update('providers', m.providers, vscode.ConfigurationTarget.Global);
       await c.update('scenarios', m.scenarios, vscode.ConfigurationTarget.Global);
@@ -450,9 +450,12 @@ async function migrateOldSettings() {
 }
 // js engine: the configured core is an optional accelerator; rust engine: it is required (see engine.js)
 function startCore() {
-  const binary = cfg().get('coreExecutable');
   const c = cfg();
-  return rt.engine.start({binary, locale: rt.locale, values: {providers: c.get('providers'), scenarios: c.get('scenarios'), budget: c.get('budget')}});
+  return rt.engine.start({
+    binary: globalSetting(c, 'coreExecutable'),
+    locale: rt.locale,
+    values: {providers: globalSetting(c, 'providers'), scenarios: globalSetting(c, 'scenarios'), budget: globalSetting(c, 'budget')}
+  });
 }
 // the Rust engine lost (or never had) its core: say so once, switch the IME features off, leave typing alone
 function onEngineChange() {

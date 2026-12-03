@@ -25,11 +25,21 @@ const workspaceId = () => {
   const folders = vscode.workspace.workspaceFolders || [];
   return rt.engine.workspaceKey(folders.length ? folders.map(f => f.uri.toString()) : ['no-folder']);
 };
+// Read user-level setting only when inspect() is supported, ignoring untrusted workspace overrides.
+function globalSetting(c, key) {
+  if (typeof c?.inspect === 'function') {
+    const info = c.inspect(key);
+    return info ? (info.globalValue !== undefined ? info.globalValue : info.defaultValue) : undefined;
+  }
+  return c?.get?.(key);
+}
+rt.globalSetting = globalSetting;
 function refreshSettings() {
   const c = cfg();
-  rt.settings = settingsMod.effective({providers: c.get('providers'), scenarios: c.get('scenarios'), budget: c.get('budget')});
+  const providers = globalSetting(c, 'providers'), scenarios = globalSetting(c, 'scenarios'), budget = globalSetting(c, 'budget');
+  rt.settings = settingsMod.effective({providers, scenarios, budget});
   rt.locale = resolveLocale(c.get('uiLocale'), vscode.env.language);
-  if (rt.engine) rt.engine.applySettings({providers: c.get('providers'), scenarios: c.get('scenarios'), budget: c.get('budget')}, rt.locale);
+  if (rt.engine) rt.engine.applySettings({providers, scenarios, budget}, rt.locale);
   const b = rt.settings.budget;
   rt.budget.maxRequests = b.maxRequests > 0 ? b.maxRequests : Infinity;
   rt.budget.maxTokens = b.maxTokens > 0 ? b.maxTokens : Infinity;
@@ -51,7 +61,7 @@ async function authorizeRequest(req) {
 }
 function init(ctx) {
   rt.ctx = ctx;
-  rt.engine = createEngine(cfg().get('engine') === 'rust' ? 'rust' : 'js', {globalState: ctx.globalState, onChange: () => rt.onEngineChange()});
+  rt.engine = createEngine(globalSetting(cfg(), 'engine') === 'rust' ? 'rust' : 'js', {globalState: ctx.globalState, onChange: () => rt.onEngineChange()});
   rt.broker = rt.engine.broker; rt.coordinator = rt.engine.coordinator; rt.budget = rt.engine.budget;
   rt.output = vscode.window.createOutputChannel('Programming IME');
   ctx.subscriptions.push(rt.output);
@@ -59,4 +69,4 @@ function init(ctx) {
   rt.ai = rt.engine.createAi({diagnostics: rt.diagnostics, isEnabled: aiEnabled, authorize: authorizeRequest, isTrusted: () => vscode.workspace.isTrusted, workspace: workspaceId});
   refreshSettings();
 }
-module.exports = {rt, cfg, L, errorText, enabled, aiEnabled, workspaceId, refreshSettings, grantProviderId, init};
+module.exports = {rt, cfg, globalSetting, L, errorText, enabled, aiEnabled, workspaceId, refreshSettings, grantProviderId, init};

@@ -5,9 +5,9 @@
 # dependency-free and `#![forbid(unsafe_code)]`; this crate reuses its SHA-256/HMAC and JSON parser.
 [package]
 name = "pime-ipc"
-version = "0.3.4"
+version = "0.3.5"
 edition = "2024"
-license = "MIT"
+license = "AGPL-3.0-only"
 publish = false
 description = "PIME-IPC/1: length-prefixed frames, mutual HMAC-SHA-256 handshake and a per-user ACL named pipe (Windows)"
 

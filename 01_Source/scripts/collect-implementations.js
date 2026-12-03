@@ -35,9 +35,12 @@ const check = process.argv.includes('--check');
 const STATUS_IMPLEMENTED = 'IMPLEMENTED';
 const STATUS_TESTED = 'TESTED';
 
-// The digest of a text file: the LF normalised content (the bytes of its git blob).
+// Normalise CRLF checkouts (Windows git) to LF (the bytes of a git blob).
+const normalizeEol = text => text.replace(/\r\n/g, '\n');
+
+// The digest of a text file: the LF normalised content.
 const sha256OfText = text =>
-  crypto.createHash('sha256').update(Buffer.from(text.replace(/\r\n/g, '\n'), 'utf8')).digest('hex');
+  crypto.createHash('sha256').update(Buffer.from(normalizeEol(text), 'utf8')).digest('hex');
 
 const readCargoVersion = () => {
   const file = path.join(SOURCE_ROOT, 'crates', 'tase-impls', 'Cargo.toml');
@@ -148,13 +151,11 @@ function readImplementations() {
 // ---- write the manifests ----------------------------------------------------------------------------------------
 function writeJson(file, value) {
   const text = JSON.stringify(value, null, 2) + '\n';
+  const current = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+  if (normalizeEol(current) === text) return true;
   if (check) {
-    const current = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
-    if (current !== text) {
-      console.log('stale  ' + path.relative(REPO_ROOT, file));
-      return false;
-    }
-    return true;
+    console.log('stale  ' + path.relative(REPO_ROOT, file));
+    return false;
   }
   fs.mkdirSync(path.dirname(file), {recursive: true});
   fs.writeFileSync(file, text, 'utf8');
@@ -195,7 +196,7 @@ for (const [asset, info] of implementations) {
   ];
   const before = fs.readFileSync(manifestFile, 'utf8');
   const after = JSON.stringify(manifest, null, 2) + '\n';
-  if (before !== after) {
+  if (normalizeEol(before) !== after) {
     changed += 1;
     console.log('write  ' + asset + '  (' + status + ', ' + info.tests.length + ' tests)');
     if (!check) fs.writeFileSync(manifestFile, after, 'utf8');

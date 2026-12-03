@@ -4,9 +4,9 @@
 # binutils `dlltool`/`as` on the x86_64-pc-windows-gnu toolchain). See docs/VERSIONS.md and docs/AI_WORKER.md.
 [package]
 name = "pime-ai-worker"
-version = "0.3.4"
+version = "0.3.5"
 edition = "2024"
-license = "MIT"
+license = "AGPL-3.0-only"
 publish = false
 description = "Programming IME AI worker: JSON Lines over stdio, HTTPS via WinHTTP, API keys only in Windows Credential Manager"
 

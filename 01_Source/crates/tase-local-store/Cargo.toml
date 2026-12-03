@@ -12,7 +12,7 @@
 name = "tase-local-store"
 version = "1.1.0"
 edition = "2024"
-license = "MIT"
+license = "AGPL-3.0-only"
 publish = false
 description = "TASE local store: the SQLite WAL persistence of the local multi-agent Hub"
 
