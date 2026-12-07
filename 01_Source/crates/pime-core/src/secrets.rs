@@ -5,7 +5,9 @@
 //! Every rule is a position matcher that reproduces the backtracking semantics of the original regular
 //! expression (greedy runs, `\b` after a run, leftmost match, non-overlapping per rule).
 
-use crate::util::{boundary, head_utf16, is_js_space, is_word, skip_ws, starts_at, starts_at_ci};
+use crate::util::{
+    boundary, head_utf16, is_js_space, is_word, skip_ws, starts_at, starts_at_ci, utf16_len,
+};
 
 pub const MAX_SCAN: usize = 4 * 1024 * 1024;
 
@@ -541,6 +543,167 @@ pub fn redact_from(
     (out, map)
 }
 
+/// UTF-16 code unit range to extract from the redacted text.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SliceRange {
+    pub start: usize,
+    pub end: usize,
+    pub max_len: Option<usize>,
+}
+
+/// Clamps `s` to at most `max_u16` UTF-16 code units without splitting surrogate pairs or `PIME_REDACTED_n` markers.
+pub fn clamp_without_splitting_marker(s: &str, max_u16: usize) -> &str {
+    if utf16_len(s) <= max_u16 {
+        return s;
+    }
+    let cut = head_utf16(s, max_u16).len();
+    let bytes = s.as_bytes();
+    const PREFIX: &[u8] = b"PIME_REDACTED_";
+    let mut i = 0usize;
+    while i < cut {
+        if bytes[i..].starts_with(PREFIX) {
+            let digits = bytes[i + PREFIX.len()..]
+                .iter()
+                .take_while(|b| b.is_ascii_digit())
+                .count();
+            if digits > 0 {
+                let m_end = i + PREFIX.len() + digits;
+                if cut < m_end {
+                    return &s[..i];
+                }
+                i = m_end;
+                continue;
+            }
+        }
+        i += 1;
+    }
+    &s[..cut]
+}
+
+enum RedactedSegment {
+    Plain {
+        u16_start: usize,
+        u16_end: usize,
+        char_start: usize,
+        char_end: usize,
+    },
+    Marker {
+        u16_start: usize,
+        u16_end: usize,
+        marker: String,
+    },
+}
+
+/// Redacts `text` with `PIME_REDACTED_n` markers numbered from `start_index + 1` and extracts redacted slices
+/// corresponding to UTF-16 `ranges` in the original `text`, never splitting a marker or surrogate pair.
+pub fn redact_from_with_ranges(
+    text: &str,
+    start_index: usize,
+    ranges: &[SliceRange],
+) -> (String, Vec<Redacted>, Vec<String>) {
+    let scanned = scan(text, "");
+    let t: Vec<char> = text.chars().collect();
+    let mut u16_of = Vec::with_capacity(t.len() + 1);
+    u16_of.push(0usize);
+    for &c in &t {
+        let prev = *u16_of.last().unwrap_or(&0);
+        u16_of.push(prev + c.len_utf16());
+    }
+    let total_u16 = *u16_of.last().unwrap_or(&0);
+
+    let mut out = String::new();
+    let mut map = Vec::new();
+    let mut segments = Vec::new();
+    let mut cursor = 0usize;
+
+    for f in &scanned.findings {
+        if f.start < cursor {
+            continue;
+        }
+        if f.start > cursor {
+            out.extend(&t[cursor..f.start]);
+            segments.push(RedactedSegment::Plain {
+                u16_start: u16_of[cursor],
+                u16_end: u16_of[f.start],
+                char_start: cursor,
+                char_end: f.start,
+            });
+        }
+        let marker = format!("PIME_REDACTED_{}", start_index + map.len() + 1);
+        out.push_str(&marker);
+        segments.push(RedactedSegment::Marker {
+            u16_start: u16_of[f.start],
+            u16_end: u16_of[f.end],
+            marker: marker.clone(),
+        });
+        map.push(Redacted {
+            marker,
+            original: t[f.start..f.end].iter().collect(),
+            kind: f.kind,
+        });
+        cursor = f.end;
+    }
+    if cursor < t.len() {
+        out.extend(&t[cursor..]);
+        segments.push(RedactedSegment::Plain {
+            u16_start: u16_of[cursor],
+            u16_end: u16_of[t.len()],
+            char_start: cursor,
+            char_end: t.len(),
+        });
+    }
+
+    let mut slices = Vec::with_capacity(ranges.len());
+    for r in ranges {
+        let s = r.start.min(total_u16);
+        let e = r.end.min(total_u16);
+        if e <= s {
+            slices.push(String::new());
+            continue;
+        }
+        let mut slice_out = String::new();
+        for seg in &segments {
+            match seg {
+                RedactedSegment::Plain {
+                    u16_start,
+                    u16_end,
+                    char_start,
+                    char_end,
+                } => {
+                    if s < *u16_end && e > *u16_start {
+                        let ov_s = s.max(*u16_start);
+                        let ov_e = e.min(*u16_end);
+                        let u16_slice = &u16_of[*char_start..=*char_end];
+                        let rel_cs = u16_slice.partition_point(|&u| u < ov_s);
+                        let rel_ce = u16_slice.partition_point(|&u| u <= ov_e).saturating_sub(1);
+                        if rel_cs < rel_ce {
+                            slice_out.extend(&t[*char_start + rel_cs..*char_start + rel_ce]);
+                        }
+                    }
+                }
+                RedactedSegment::Marker {
+                    u16_start,
+                    u16_end,
+                    marker,
+                } => {
+                    if s < *u16_end && e > *u16_start {
+                        slice_out.push_str(marker);
+                    }
+                }
+            }
+        }
+        if let Some(m) = r.max_len {
+            let clamped = clamp_without_splitting_marker(&slice_out, m);
+            if clamped.len() != slice_out.len() {
+                slice_out.truncate(clamped.len());
+            }
+        }
+        slices.push(slice_out);
+    }
+
+    (out, map, slices)
+}
+
 /// Puts the originals back; a marker that is not in the map stays and is counted as unresolved. When two entries
 /// share a marker the later one wins (a `Map` built from the list, as in the reference).
 pub fn restore(text: &str, map: &[Redacted]) -> (String, usize) {
@@ -657,5 +820,87 @@ mod tests {
             kinds("path = \"/home/bob/project\""),
             vec![("private-path", 1)]
         );
+    }
+
+    #[test]
+    fn redact_from_with_ranges_handles_pem_adjacent_mid_secret_and_max_len() {
+        // Multi-line PEM header + adjacent secret (no plain text between them)
+        let text = "pre\n-----BEGIN RSA PRIVATE KEY-----AKIAABCDEFGHIJKLMNOP\npost";
+        let total = utf16_len(text);
+        let pem_start = "pre\n".len();
+        let pem_end = pem_start + "-----BEGIN RSA PRIVATE KEY-----".len();
+        let aws_end = pem_end + "AKIAABCDEFGHIJKLMNOP".len();
+
+        let (redacted, map, slices) = redact_from_with_ranges(
+            text,
+            2,
+            &[
+                // Full span
+                SliceRange {
+                    start: 0,
+                    end: total + 50,
+                    max_len: None,
+                },
+                // Cursor ends right before PEM secret
+                SliceRange {
+                    start: 0,
+                    end: pem_start,
+                    max_len: None,
+                },
+                // Mid-secret boundary overlapping only PEM
+                SliceRange {
+                    start: pem_start + 5,
+                    end: pem_end - 3,
+                    max_len: None,
+                },
+                // Mid-secret boundary spanning across both adjacent secrets
+                SliceRange {
+                    start: pem_end - 2,
+                    end: pem_end + 4,
+                    max_len: None,
+                },
+                // Cursor starts right after AWS secret
+                SliceRange {
+                    start: aws_end,
+                    end: total,
+                    max_len: None,
+                },
+                // Empty / inverted range
+                SliceRange {
+                    start: 10,
+                    end: 10,
+                    max_len: None,
+                },
+                // max_len clamping that would split PIME_REDACTED_3
+                SliceRange {
+                    start: 0,
+                    end: total,
+                    max_len: Some(10),
+                },
+            ],
+        );
+
+        assert_eq!(redacted, "pre\nPIME_REDACTED_3PIME_REDACTED_4\npost");
+        assert_eq!(map.len(), 2);
+        assert_eq!(map[0].marker, "PIME_REDACTED_3");
+        assert_eq!(map[1].marker, "PIME_REDACTED_4");
+        assert_eq!(slices[0], "pre\nPIME_REDACTED_3PIME_REDACTED_4\npost");
+        assert_eq!(slices[1], "pre\n");
+        assert_eq!(slices[2], "PIME_REDACTED_3");
+        assert_eq!(slices[3], "PIME_REDACTED_3PIME_REDACTED_4");
+        assert_eq!(slices[4], "\npost");
+        assert_eq!(slices[5], "");
+        // Clamped before PIME_REDACTED_3 so marker is not split
+        assert_eq!(slices[6], "pre\n");
+    }
+
+    #[test]
+    fn clamp_without_splitting_marker_respects_surrogate_pairs_and_markers() {
+        let s = "😀PIME_REDACTED_12tail";
+        assert_eq!(clamp_without_splitting_marker(s, 1), "");
+        assert_eq!(clamp_without_splitting_marker(s, 2), "😀");
+        assert_eq!(clamp_without_splitting_marker(s, 10), "😀");
+        assert_eq!(clamp_without_splitting_marker(s, 18), "😀PIME_REDACTED_12");
+        assert_eq!(clamp_without_splitting_marker(s, 100), s);
     }
 }

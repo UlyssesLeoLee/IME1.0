@@ -576,7 +576,7 @@
       "type": "object",
       "description": "Replaces every finding of `text` by a PIME_REDACTED_n marker (numbered from 1 per call) and keeps the originals in the core under a `redaction` id. Passing the id of an earlier reply adds the parts of one prompt to the same set (up to 16 sets per session, 100000 entries per set); markers that two parts share go to the later part, as in the reference. The originals are never returned.",
       "required": ["op", "session", "text"],
-      "properties": {"op": {"const": "privacy.redact"}, "id": {"$ref": "#/$defs/id"}, "session": {"$ref": "#/$defs/session"}, "text": {"type": "string"}, "redaction": {"type": "string"}}
+      "properties": {"op": {"const": "privacy.redact"}, "id": {"$ref": "#/$defs/id"}, "session": {"$ref": "#/$defs/session"}, "text": {"type": "string"}, "redaction": {"type": "string"}, "ranges": {"type": ["array", "null"], "items": {"type": "object", "required": ["start", "end"], "properties": {"start": {"type": "integer", "minimum": 0}, "end": {"type": "integer", "minimum": 0}, "max_len": {"type": ["integer", "null"], "minimum": 0}}}}}
     },
     "privacyRestoreRequest": {
       "type": "object",
@@ -1108,7 +1108,7 @@
           "title": "privacy.redact",
           "type": "object",
           "required": ["ok", "text", "count", "total", "redaction"],
-          "properties": {"ok": {"const": true}, "id": {"$ref": "#/$defs/id"}, "text": {"type": "string"}, "count": {"type": "integer", "description": "values redacted by this call"}, "total": {"type": "integer", "description": "values in the set"}, "redaction": {"type": "string"}}
+          "properties": {"ok": {"const": true}, "id": {"$ref": "#/$defs/id"}, "text": {"type": "string"}, "count": {"type": "integer", "description": "values redacted by this call"}, "total": {"type": "integer", "description": "values in the set"}, "redaction": {"type": "string"}, "slices": {"type": "array", "items": {"type": "string"}}}
         },
         {
           "title": "privacy.restore",

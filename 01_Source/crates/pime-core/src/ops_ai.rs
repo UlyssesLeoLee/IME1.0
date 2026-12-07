@@ -564,9 +564,43 @@ fn privacy_assess(req: &Json) -> OpResult {
     ])
 }
 
+fn parse_ranges(req: &Json) -> Result<Option<Vec<secrets::SliceRange>>, OpError> {
+    let arr = match req.get("ranges") {
+        None | Some(Json::Null) => return Ok(None),
+        Some(Json::Arr(a)) => a,
+        Some(_) => return Err(OpError::invalid("ranges")),
+    };
+    let mut out = Vec::with_capacity(arr.len());
+    for (idx, item) in arr.iter().enumerate() {
+        let Json::Obj(_) = item else {
+            return Err(OpError::invalid(&format!("ranges[{idx}]")));
+        };
+        let non_neg = |k: &str| match item.get(k).and_then(Json::as_i64) {
+            Some(n) if n >= 0 => Ok(n as usize),
+            _ => Err(OpError::invalid(&format!("ranges[{idx}].{k}"))),
+        };
+        let start = non_neg("start")?;
+        let end = non_neg("end")?;
+        let max_len = match item.get("max_len") {
+            None | Some(Json::Null) => None,
+            Some(v) => match v.as_i64() {
+                Some(n) if n >= 0 => Some(n as usize),
+                _ => return Err(OpError::invalid(&format!("ranges[{idx}].max_len"))),
+            },
+        };
+        out.push(secrets::SliceRange {
+            start,
+            end,
+            max_len,
+        });
+    }
+    Ok(Some(out))
+}
+
 fn privacy_redact(session: &mut Session, req: &Json) -> OpResult {
     let text = need_str(req, "text")?;
     let existing = opt_str(req, "redaction")?;
+    let ranges = parse_ranges(req)?;
     let (existing_at, start_index) = match existing {
         Some(id) => {
             let pos = session
@@ -578,8 +612,18 @@ fn privacy_redact(session: &mut Session, req: &Json) -> OpResult {
         }
         None => (None, 0),
     };
-    let scanned = secrets::scan(text, "");
-    let (redacted, entries) = secrets::redact_from(text, &scanned.findings, start_index);
+    let (redacted, entries, slices) = match ranges {
+        Some(ranges) => {
+            let (redacted, entries, slices) =
+                secrets::redact_from_with_ranges(text, start_index, &ranges);
+            (redacted, entries, Some(slices))
+        }
+        None => {
+            let scanned = secrets::scan(text, "");
+            let (redacted, entries) = secrets::redact_from(text, &scanned.findings, start_index);
+            (redacted, entries, None)
+        }
+    };
     if entries.len() + start_index > MAX_REDACTIONS_PER_SET {
         return Err(OpError::coded(
             "PAYLOAD_TOO_LARGE",
@@ -603,12 +647,19 @@ fn privacy_redact(session: &mut Session, req: &Json) -> OpResult {
     let set = &mut session.redactions[at];
     let count = entries.len();
     set.entries.extend(entries);
-    Ok(vec![
+    let mut out = vec![
         ("text", Json::Str(redacted)),
         ("count", Json::int(count as i64)),
         ("total", Json::int(set.entries.len() as i64)),
         ("redaction", Json::str(&set.id)),
-    ])
+    ];
+    if let Some(slices) = slices {
+        out.push((
+            "slices",
+            Json::Arr(slices.into_iter().map(Json::Str).collect()),
+        ));
+    }
+    Ok(out)
 }
 
 fn privacy_restore(session: &Session, req: &Json) -> OpResult {

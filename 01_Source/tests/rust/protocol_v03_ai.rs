@@ -460,6 +460,84 @@ fn privacy_assess_redact_and_restore_keep_the_originals_in_the_core() {
         r#"{{"op":"privacy.redact","session":"{other}","text":"x"}}"#
     ));
     assert!(is_ok(&r));
+    assert!(r.get("slices").is_none());
+}
+
+#[test]
+fn privacy_redact_supports_range_slicing_and_validates_ranges() {
+    let mut h = Harness::open();
+    // ranges: null preserves backward-compatible response without slices
+    let r0 = h.call(r#"{"op":"privacy.redact","text":"fn main() {}","ranges":null}"#);
+    assert!(is_ok(&r0));
+    assert!(r0.get("slices").is_none());
+
+    // Multi-line PEM header + adjacent AWS key, with mid-secret boundaries and max_len clamping
+    let src = "pre\n-----BEGIN RSA PRIVATE KEY-----AKIAABCDEFGHIJKLMNOP\npost";
+    let pem_start = "pre\n".len();
+    let pem_end = pem_start + "-----BEGIN RSA PRIVATE KEY-----".len();
+    let total = src.len();
+    let r1 = h.call(&format!(
+        r#"{{"op":"privacy.redact","text":{},"ranges":[{{"start":0,"end":{total}}},{{"start":{},"end":{}}},{{"start":0,"end":{total},"max_len":10}}]}}"#,
+        q(src),
+        pem_start + 3,
+        pem_end + 4
+    ));
+    assert!(is_ok(&r1), "{r1:?}");
+    let id = s(&r1, "redaction").to_string();
+    assert_eq!(s(&r1, "text"), "pre\nPIME_REDACTED_1PIME_REDACTED_2\npost");
+    assert_eq!(r1.get("count").and_then(Json::as_i64), Some(2));
+    assert_eq!(r1.get("total").and_then(Json::as_i64), Some(2));
+    let slices1 = r1.get("slices").and_then(Json::as_array).unwrap();
+    assert_eq!(slices1.len(), 3);
+    assert_eq!(
+        slices1[0].as_str(),
+        Some("pre\nPIME_REDACTED_1PIME_REDACTED_2\npost")
+    );
+    assert_eq!(slices1[1].as_str(), Some("PIME_REDACTED_1PIME_REDACTED_2"));
+    assert_eq!(slices1[2].as_str(), Some("pre\n"));
+
+    // Second call on the same RedactionSet numbers monotonically from PIME_REDACTED_3
+    let src2 = "token = \"ghp_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\" end";
+    let r2 = h.call(&format!(
+        r#"{{"op":"privacy.redact","redaction":"{id}","text":{},"ranges":[{{"start":0,"end":{},"max_len":null}}]}}"#,
+        q(src2),
+        src2.len()
+    ));
+    assert!(is_ok(&r2), "{r2:?}");
+    assert_eq!(r2.get("count").and_then(Json::as_i64), Some(1));
+    assert_eq!(r2.get("total").and_then(Json::as_i64), Some(3));
+    let slices2 = r2.get("slices").and_then(Json::as_array).unwrap();
+    assert_eq!(slices2.len(), 1);
+    let s2 = slices2[0].as_str().unwrap();
+    assert!(s2.contains("PIME_REDACTED_3") && !s2.contains("ghp_"));
+
+    // Invalid ranges validation
+    for (req, expected_field) in [
+        (
+            r#"{"op":"privacy.redact","text":"x","ranges":"bad"}"#,
+            "ranges",
+        ),
+        (
+            r#"{"op":"privacy.redact","text":"x","ranges":[1]}"#,
+            "ranges[0]",
+        ),
+        (
+            r#"{"op":"privacy.redact","text":"x","ranges":[{"start":-1,"end":1}]}"#,
+            "ranges[0].start",
+        ),
+        (
+            r#"{"op":"privacy.redact","text":"x","ranges":[{"start":0}]}"#,
+            "ranges[0].end",
+        ),
+        (
+            r#"{"op":"privacy.redact","text":"x","ranges":[{"start":0,"end":1,"max_len":-5}]}"#,
+            "ranges[0].max_len",
+        ),
+    ] {
+        let err = h.call(req);
+        assert_eq!(err_code(&err), "INVALID_REQUEST", "{req}");
+        assert_eq!(s(&err, "field"), expected_field, "{req}");
+    }
 }
 
 #[test]
