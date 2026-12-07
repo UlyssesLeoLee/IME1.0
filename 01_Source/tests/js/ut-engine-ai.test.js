@@ -207,6 +207,32 @@ test('AI engine: redaction keeps the originals in the engine and restores a repl
   rust.stop();
 });
 
+test('AI engine: privacy.redactRanges maps spans identically in both engines (UT-062)', {skip}, async () => {
+  const {js, rust} = await engines();
+  const key = 'sk-abcdefghijklmnopqrstuvwxyz0123';
+  const src = `const a = 1;\nconst k = "${key}";\npassword = "hunter2hunter2";\nconst b = 2;\n`;
+  const ranges = [
+    {start: 0, end: src.indexOf('cdef')},
+    {start: src.indexOf('cdef'), end: src.indexOf('qrst'), maxLen: 4000},
+    {start: src.indexOf('qrst'), end: src.length},
+    {start: 0, end: src.indexOf('password'), maxLen: 15},
+    {start: 5, end: 5}
+  ];
+  const sj = js.privacy.redactionSet(), sr = rust.privacy.redactionSet();
+  const rj = js.privacy.redactRanges(src, sj, ranges);
+  const rr = await rust.privacy.redactRanges(src, sr, ranges);
+  assert.deepEqual(rr, rj);
+  assert.equal(sr.count, sj.count);
+  const more = 'api_key = "mock-key-test-123"';
+  assert.deepEqual(
+    await rust.privacy.redactRanges(more, sr, [{start: 0, end: more.length}]),
+    js.privacy.redactRanges(more, sj, [{start: 0, end: more.length}])
+  );
+  assert.equal(sr.count, sj.count);
+  await rust.privacy.release(sr);
+  rust.stop();
+});
+
 test('AI engine: annotations and the symbol index are identical in both engines (ANN-02..07)', {skip}, async () => {
   const {js, rust} = await engines();
   for (const profile of ['rust', 'python', 'assembly', 'cobol']) assert.equal(await rust.annotate.supports(profile), js.annotate.supports(profile));

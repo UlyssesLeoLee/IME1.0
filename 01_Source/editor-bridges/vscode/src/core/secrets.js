@@ -44,18 +44,59 @@ function scan(text, {fileName = ''} = {}) {
   return {findings, blocked: highest === 'high', sensitiveFile, highest, truncated: text.length > MAX_SCAN};
 }
 
-// Replace findings with PIME_REDACTED_n markers; the map lets proposals be restored locally.
-function redact(text, findings, startIndex = 0) {
-  const map = [];
+function clampWithoutSplittingMarker(text, maxLen = 4000) {
+  if (!Number.isFinite(maxLen) || text.length <= maxLen) return text;
+  let limit = Math.max(0, maxLen);
+  for (const m of text.matchAll(/PIME_REDACTED_\d+/g)) {
+    if (m.index < limit && m.index + m[0].length > limit) { limit = m.index; break; }
+  }
+  return text.slice(0, limit);
+}
+// Replace findings with PIME_REDACTED_n markers and map each {start, end, maxLen} range onto the redacted text
+// without splitting any marker or leaking secret text.
+function redactRanges(text, findings, startIndex = 0, ranges = []) {
+  const map = [], segs = [];
   let out = '', cursor = 0, n = startIndex;
   for (const f of findings) {
     if (f.start < cursor) continue; // overlapping finding already covered
+    if (f.start > cursor) {
+      const redStart = out.length;
+      out += text.slice(cursor, f.start);
+      segs.push({kind: 'plain', origStart: cursor, origEnd: f.start, redStart, redEnd: out.length});
+    }
     n++;
-    out += text.slice(cursor, f.start) + `PIME_REDACTED_${n}`;
-    map.push({marker: `PIME_REDACTED_${n}`, original: text.slice(f.start, f.end), kind: f.kind});
+    const marker = `PIME_REDACTED_${n}`, redStart = out.length;
+    out += marker;
+    segs.push({kind: 'marker', origStart: f.start, origEnd: f.end, redStart, redEnd: out.length});
+    map.push({marker, original: text.slice(f.start, f.end), kind: f.kind});
     cursor = f.end;
   }
-  return {text: out + text.slice(cursor), map, count: map.length};
+  if (cursor < text.length) {
+    const redStart = out.length;
+    out += text.slice(cursor);
+    segs.push({kind: 'plain', origStart: cursor, origEnd: text.length, redStart, redEnd: out.length});
+  }
+  const slices = ranges.map(({start, end, maxLen}) => {
+    const s = Math.max(0, Math.min(text.length, Number.isFinite(start) ? start : 0));
+    const e = Math.max(0, Math.min(text.length, Number.isFinite(end) ? end : 0));
+    if (e <= s) return '';
+    let outStart = out.length, outEnd = 0;
+    for (const seg of segs) {
+      if (e <= seg.origStart || s >= seg.origEnd) continue;
+      const lo = Math.max(s, seg.origStart), hi = Math.min(e, seg.origEnd);
+      const mappedLo = seg.kind === 'plain' ? seg.redStart + (lo - seg.origStart) : seg.redStart;
+      const mappedHi = seg.kind === 'plain' ? seg.redStart + (hi - seg.origStart) : seg.redEnd;
+      if (mappedLo < outStart) outStart = mappedLo;
+      if (mappedHi > outEnd) outEnd = mappedHi;
+    }
+    const raw = outEnd > outStart ? out.slice(outStart, outEnd) : '';
+    return Number.isFinite(maxLen) ? clampWithoutSplittingMarker(raw, maxLen) : raw;
+  });
+  return {text: out, map, count: map.length, slices};
+}
+function redact(text, findings, startIndex = 0) {
+  const {text: out, map, count} = redactRanges(text, findings, startIndex, []);
+  return {text: out, map, count};
 }
 function restore(text, map) {
   const byMarker = new Map(map.map(x => [x.marker, x.original]));
@@ -79,4 +120,4 @@ const summarize = findings => {
   for (const f of findings) counts[f.kind] = (counts[f.kind] || 0) + 1;
   return counts;
 };
-module.exports = {isSensitiveFileName, scan, redact, restore, assessOutbound, summarize, RULES};
+module.exports = {isSensitiveFileName, scan, redact, redactRanges, clampWithoutSplittingMarker, restore, assessOutbound, summarize, RULES};

@@ -55,55 +55,6 @@ function fitEol(text, scopeText, fileText) {
   const eol = documentEol(fileText);
   return eol === '\n' ? text : text.replace(/\r\n|\r|\n/g, eol);
 }
-function clampWithoutSplittingMarker(text, maxLen = 4000) {
-  if (!Number.isFinite(maxLen) || text.length <= maxLen) return text;
-  let limit = maxLen;
-  for (const m of text.matchAll(MARKER)) {
-    if (m.index < limit && m.index + m[0].length > limit) { limit = m.index; break; }
-  }
-  return text.slice(0, limit);
-}
-// Map an original [start, end) character span onto the corresponding redacted text without splitting any PIME_REDACTED_n marker.
-// Works across multi-line secrets and adjacent markers because plain segments stay verbatim between orig and red.
-function sliceRedactedRange(orig, red, start, end, maxLen = 4000) {
-  if (end <= start) return '';
-  if (orig === red) return clampWithoutSplittingMarker(orig.slice(start, end), maxLen);
-  const tokens = [];
-  let lastRedEnd = 0;
-  for (const m of red.matchAll(MARKER)) {
-    tokens.push({plain: red.slice(lastRedEnd, m.index), markerStart: m.index, markerEnd: m.index + m[0].length});
-    lastRedEnd = m.index + m[0].length;
-  }
-  const tail = red.slice(lastRedEnd);
-  let origOffset = 0;
-  const segs = [];
-  for (let i = 0; i < tokens.length; i++) {
-    const tok = tokens[i];
-    if (!orig.startsWith(tok.plain, origOffset)) return clampWithoutSplittingMarker(red, maxLen); // fail closed
-    segs.push({kind: 'plain', origStart: origOffset, origEnd: origOffset + tok.plain.length, redStart: tok.markerStart - tok.plain.length, redEnd: tok.markerStart});
-    origOffset += tok.plain.length;
-    let groupEndIdx = i;
-    while (groupEndIdx + 1 < tokens.length && tokens[groupEndIdx + 1].plain === '') groupEndIdx++;
-    const nextAnchor = groupEndIdx + 1 < tokens.length ? tokens[groupEndIdx + 1].plain : tail;
-    const secretEnd = groupEndIdx + 1 < tokens.length ? orig.indexOf(nextAnchor, origOffset) : (orig.endsWith(tail) ? orig.length - tail.length : -1);
-    if (secretEnd < origOffset) return clampWithoutSplittingMarker(red, maxLen);
-    segs.push({kind: 'marker', origStart: origOffset, origEnd: secretEnd, redStart: tok.markerStart, redEnd: tokens[groupEndIdx].markerEnd});
-    origOffset = secretEnd;
-    i = groupEndIdx;
-  }
-  if (orig.slice(origOffset) !== tail) return clampWithoutSplittingMarker(red, maxLen);
-  segs.push({kind: 'plain', origStart: origOffset, origEnd: orig.length, redStart: lastRedEnd, redEnd: red.length});
-  let outStart = red.length, outEnd = 0;
-  for (const seg of segs) {
-    if (end <= seg.origStart || start >= seg.origEnd) continue;
-    const lo = Math.max(start, seg.origStart), hi = Math.min(end, seg.origEnd);
-    const mappedLo = seg.kind === 'plain' ? seg.redStart + (lo - seg.origStart) : seg.redStart;
-    const mappedHi = seg.kind === 'plain' ? seg.redStart + (hi - seg.origStart) : seg.redEnd;
-    if (mappedLo < outStart) outStart = mappedLo;
-    if (mappedHi > outEnd) outEnd = mappedHi;
-  }
-  return outEnd > outStart ? clampWithoutSplittingMarker(red.slice(outStart, outEnd), maxLen) : '';
-}
 // -> {ok:false, reason} | {ok:true, all, allowed, blocked, tooLarge}. all: widening chain of the resolver, innermost first (resolved without a size limit);
 // allowed: the leading part that fits maxChars and maxLines; blocked: the first entry that does not fit (shown, never selectable).
 function resolveTarget({profile, dialect, text, start, end}, maxChars = MAX_SCOPE_CHARS, maxLines = MAX_SCOPE_LINES) {
@@ -446,13 +397,10 @@ function createF1(env) {
   async function sensitivityGate(s) {
     const verdicts = [await rt.engine.privacy.assess(s.snapshot.content, {fileName: s.snapshot.file_name, scope: 'f1'})];
     if (s.intent) verdicts.push(await rt.engine.privacy.assess(s.intent, {fileName: '', scope: 'f1'}));
-    const rank = {allow: 0, redact: 1, confirm: 2, block: 3};
-    let action = 'allow';
+    const has = a => verdicts.some(v => v.action === a);
+    const action = has('block') ? 'block' : has('confirm') ? 'confirm' : has('redact') ? 'redact' : 'allow';
     const summary = {};
-    for (const v of verdicts) {
-      if ((rank[v.action] ?? 0) > (rank[action] ?? 0)) action = v.action;
-      for (const [k, n] of Object.entries(v.summary || {})) summary[k] = (summary[k] || 0) + n;
-    }
+    for (const v of verdicts) for (const [k, n] of Object.entries(v.summary || {})) summary[k] = (summary[k] || 0) + n;
     if (action === 'allow') return {mode: 'plain'};
     if (action === 'redact') return {mode: 'redact'};
     const kinds = Object.entries(summary).map(([k, n]) => `${k}×${n}`).join(', ') || 'sensitive file name';
@@ -499,27 +447,30 @@ function createF1(env) {
     if (parsed.rejectedTargets) tab.notes.push(L('f1.crossFile', parsed.rejectedTargets));
     if (set.count) tab.notes.push(L('f1.redacted', set.count));
   };
-  async function redactWindow(raw, lo, hi, gate, set) {
+  function lineWindow(raw, lo, hi) {
     const winStart = raw.lastIndexOf('\n', Math.max(0, lo) - 1) + 1;
     const nlEnd = raw.indexOf('\n', hi);
-    const winEnd = nlEnd < 0 ? raw.length : nlEnd;
-    const ctxRaw = raw.slice(winStart, winEnd);
-    const ctxRed = await prepareText(ctxRaw, gate, set);
-    return {winStart, ctxRaw, ctxRed};
+    return {winStart, raw: raw.slice(winStart, nlEnd < 0 ? raw.length : nlEnd)};
   }
-  async function prepareSelection(snap, offsets, gate, set, sentFile = null) {
-    if (offsets.end <= offsets.start) return '';
-    if (sentFile !== null) return sliceRedactedRange(snap.content, sentFile, offsets.start, offsets.end, 4000);
-    const {winStart, ctxRaw, ctxRed} = await redactWindow(snap.content, offsets.start, offsets.end, gate, set);
-    return sliceRedactedRange(ctxRaw, ctxRed, offsets.start - winStart, offsets.end - winStart, 4000);
+  async function sliceRanges(raw, ranges, gate, set) {
+    if (gate.mode === 'redact') return (await rt.engine.privacy.redactRanges(raw, set, ranges)).slices;
+    return ranges.map(x => { const out = raw.slice(Math.max(0, x.start), Math.max(0, x.end)); return Number.isFinite(x.maxLen) ? out.slice(0, x.maxLen) : out; });
   }
   async function runFull(s, r, gate) {
     const tab = s.tabs.full, snap = s.snapshot;
     const controller = s.controllers.full = new AbortController();
     const set = rt.engine.privacy.redactionSet();
     try {
-      const sentText = await prepareText(snap.content, gate, set);
-      const selected = await prepareSelection(snap, s.offsets, gate, set, sentText);
+      const hasSel = s.offsets.end > s.offsets.start;
+      let sentText, selected;
+      if (gate.mode === 'redact') {
+        const red = await rt.engine.privacy.redactRanges(snap.content, set, hasSel ? [{start: s.offsets.start, end: s.offsets.end, maxLen: 4000}] : []);
+        sentText = red.text;
+        selected = hasSel ? red.slices[0] : '';
+      } else {
+        sentText = snap.content;
+        selected = hasSel ? snap.content.slice(s.offsets.start, s.offsets.end).slice(0, 4000) : '';
+      }
       const taskText = (s.intent ? await prepareText(s.intent, gate, set) : '') || 'suggest safe improvements around the cursor';
       const prompt = await rt.engine.buildPrompt('full', {task: taskText, language: s.profile, dialect: s.dialect, fileName: baseName(snap.file_name),
         cursorOffsetUtf16: s.offsets.start, selectionText: selected, currentFile: sentText});
@@ -551,18 +502,20 @@ function createF1(env) {
     try {
       const ex = await rt.engine.excerpt(snap, s.offsets.start, {before: 1800, after: 900});
       const exStart = s.offsets.start - ex.cursorInExcerpt, exEnd = exStart + ex.text.length;
+      const hasSel = s.offsets.end > s.offsets.start;
       let before, after, selected;
       if (snap.content.slice(exStart, exEnd) === ex.text) {
-        const lo = Math.min(exStart, s.offsets.start), hi = Math.max(exEnd, s.offsets.end);
-        const {winStart, ctxRaw, ctxRed} = await redactWindow(snap.content, lo, hi, gate, set);
-        before = sliceRedactedRange(ctxRaw, ctxRed, exStart - winStart, s.offsets.start - winStart, Infinity);
-        after = sliceRedactedRange(ctxRaw, ctxRed, s.offsets.start - winStart, exEnd - winStart, Infinity);
-        selected = s.offsets.end > s.offsets.start ? sliceRedactedRange(ctxRaw, ctxRed, s.offsets.start - winStart, s.offsets.end - winStart, 4000) : '';
+        const w = lineWindow(snap.content, Math.min(exStart, s.offsets.start), Math.max(exEnd, s.offsets.end));
+        const ranges = [{start: exStart - w.winStart, end: s.offsets.start - w.winStart}, {start: s.offsets.start - w.winStart, end: exEnd - w.winStart}];
+        if (hasSel) ranges.push({start: s.offsets.start - w.winStart, end: s.offsets.end - w.winStart, maxLen: 4000});
+        const slices = await sliceRanges(w.raw, ranges, gate, set);
+        before = slices[0]; after = slices[1]; selected = hasSel ? slices[2] : '';
       } else {
-        const exRed = await prepareText(ex.text, gate, set);
-        before = sliceRedactedRange(ex.text, exRed, 0, ex.cursorInExcerpt, Infinity);
-        after = sliceRedactedRange(ex.text, exRed, ex.cursorInExcerpt, ex.text.length, Infinity);
-        selected = await prepareSelection(snap, s.offsets, gate, set);
+        [before, after] = await sliceRanges(ex.text, [{start: 0, end: ex.cursorInExcerpt}, {start: ex.cursorInExcerpt, end: ex.text.length}], gate, set);
+        if (hasSel) {
+          const w = lineWindow(snap.content, s.offsets.start, s.offsets.end);
+          [selected] = await sliceRanges(w.raw, [{start: s.offsets.start - w.winStart, end: s.offsets.end - w.winStart, maxLen: 4000}], gate, set);
+        } else selected = '';
       }
       const taskText = (s.intent ? await prepareText(s.intent, gate, set) : '') || 'suggest code for the cursor';
       const prompt = await rt.engine.buildPrompt('insert', {task: taskText, language: s.profile, dialect: s.dialect, fileName: baseName(snap.file_name), before, after, selectionText: selected});
@@ -740,7 +693,7 @@ function real() {
   return instance;
 }
 module.exports = {
-  createF1, lineCount, lineSpan, maskMarkers, fitEol, resolveTarget, clampWithoutSplittingMarker, sliceRedactedRange, MAX_SCOPE_CHARS, MAX_SCOPE_LINES,
+  createF1, lineCount, lineSpan, maskMarkers, fitEol, resolveTarget, MAX_SCOPE_CHARS, MAX_SCOPE_LINES,
   open: (...a) => real().open(...a), registerPreviewProvider: ctx => real().registerPreviewProvider(ctx),
   onDocumentChanged: e => real().onDocumentChanged(e), onSelectionChanged: e => real().onSelectionChanged(e), onDocumentClosed: d => real().onDocumentClosed(d),
   onVisibleEditorsChanged: () => real().onVisibleEditorsChanged(), closeSession: (...a) => real().closeSession(...a), current: () => real().current()

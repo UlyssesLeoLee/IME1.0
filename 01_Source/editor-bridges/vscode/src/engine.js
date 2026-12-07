@@ -65,6 +65,7 @@ class JsEngine {
       },
       redactionSet: () => ({map: [], count: 0}),
       redact: (text, set) => { const red = secretsMod.redact(text, secretsMod.scan(text, {fileName: ''}).findings, set.map.length); set.map.push(...red.map); set.count = set.map.length; return red.text; },
+      redactRanges: (text, set, ranges) => { const r = secretsMod.redactRanges(text, secretsMod.scan(text, {fileName: ''}).findings, set.map.length, ranges); set.map.push(...r.map); set.count = set.map.length; return {text: r.text, slices: r.slices}; },
       restore: (text, set) => set.map.length ? secretsMod.restore(text, set.map) : {text, unresolved: 0},
       release: () => {}
     };
@@ -331,6 +332,7 @@ class RustEngine {
       assess: async (text, {fileName, scope}) => { const r = await this.rpc({op: 'privacy.assess', text, file_name: fileName, scope}, EDIT_TIMEOUT_MS); return {action: r.action, scanned: r.scanned, summary: r.summary}; },
       redactionSet: () => ({id: null, count: 0}), // the originals stay in the core; a set only holds the id of its map
       redact: async (text, set) => { const r = await this.rpc({op: 'privacy.redact', text, redaction: set.id || undefined}, EDIT_TIMEOUT_MS); set.id = r.redaction; set.count = r.total; return r.text; },
+      redactRanges: async (text, set, ranges) => { const r = await this.rpc({op: 'privacy.redact', text, redaction: set.id || undefined, ranges: ranges.map(x => ({start: x.start, end: x.end, ...(Number.isFinite(x.maxLen) ? {max_len: x.maxLen} : {})}))}, EDIT_TIMEOUT_MS); set.id = r.redaction; set.count = r.total; return {text: r.text, slices: r.slices}; },
       restore: async (text, set) => {
         if (!set.count) return {text, unresolved: 0};
         const r = await this.rpc({op: 'privacy.restore', text, redaction: set.id}, EDIT_TIMEOUT_MS);

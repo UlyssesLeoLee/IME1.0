@@ -754,18 +754,6 @@ test('ANN-81 helpers: line counting and cutting keep the line breaks, markers be
   assert.deepEqual(f1mod.resolveTarget({profile: 'rust', text: ' \n', start: 0, end: 0}), {ok: false, reason: 'empty-document'});
   const small = f1mod.resolveTarget({profile: 'rust', dialect: {}, text: RUST, start: atText(RUST, 'n += 1', 3), end: atText(RUST, 'n += 1', 3)}, 30);
   assert.equal(small.tooLarge, true); assert.equal(small.allowed.length, 0);
-  // multi-line PEM block collapsed into one marker still slices before/after accurately
-  const pemOrig = 'const a = 1;\n-----BEGIN PRIVATE KEY-----\nLINE1\nLINE2\n-----END PRIVATE KEY-----\nconst b = 2;';
-  const pemRed = 'const a = 1;\nPIME_REDACTED_1\nconst b = 2;';
-  const bIdx = pemOrig.indexOf('const b');
-  assert.equal(f1mod.sliceRedactedRange(pemOrig, pemRed, bIdx, pemOrig.length), 'const b = 2;');
-  assert.equal(f1mod.sliceRedactedRange(pemOrig, pemRed, 0, pemOrig.indexOf('\n-----')), 'const a = 1;');
-  // adjacent markers without separator map cleanly without falling back to whole line
-  const adjOrig = 'x=sk-11111111111111111111sk-22222222222222222222;tail';
-  const adjRed = 'x=PIME_REDACTED_1PIME_REDACTED_2;tail';
-  assert.equal(f1mod.sliceRedactedRange(adjOrig, adjRed, adjOrig.indexOf(';tail'), adjOrig.length), ';tail');
-  assert.equal(f1mod.sliceRedactedRange(adjOrig, adjRed, 2, adjOrig.indexOf(';')), 'PIME_REDACTED_1PIME_REDACTED_2');
-  assert.equal(f1mod.clampWithoutSplittingMarker('abPIME_REDACTED_1cd', 6), 'ab');
 });
 
 // ---------------------------------------------------------------- the page (fake DOM)
