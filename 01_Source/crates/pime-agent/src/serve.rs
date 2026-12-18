@@ -391,6 +391,7 @@ mod pipe_win {
     use pime_core::json::{self, Limits};
     use std::ffi::c_void;
     use std::sync::Arc;
+    use std::sync::atomic::{AtomicUsize, Ordering};
     use std::time::Instant;
     use windows::Win32::Foundation::{
         CloseHandle, ERROR_BROKEN_PIPE, ERROR_IO_PENDING, ERROR_NO_DATA, ERROR_PIPE_CONNECTED,
@@ -798,9 +799,38 @@ mod pipe_win {
         }
     }
 
-    /// The loop of the pipe: one instance at a time, one thread per client.
+    /// M3: the most clients served at once (NFR-016 discipline, the same 64 slots pime-ipc uses). Past
+    /// it a new client is refused rather than spawning an unbounded thread (local resource exhaustion).
+    const MAX_CONNECTIONS: usize = 64;
+
+    /// M3: a connection slot that releases itself on drop — even if the client thread panics, so a
+    /// crashing client cannot leak a slot and slowly starve the pipe.
+    struct ConnGuard(Arc<AtomicUsize>);
+    impl Drop for ConnGuard {
+        fn drop(&mut self) {
+            self.0.fetch_sub(1, Ordering::Relaxed);
+        }
+    }
+
+    /// M3: take a connection slot, or `None` when the cap is reached. A CAS loop keeps the count from
+    /// exceeding the cap when several clients connect at once.
+    fn acquire_conn(active: &Arc<AtomicUsize>, cap: usize) -> Option<ConnGuard> {
+        let mut cur = active.load(Ordering::Relaxed);
+        loop {
+            if cur >= cap {
+                return None;
+            }
+            match active.compare_exchange_weak(cur, cur + 1, Ordering::Relaxed, Ordering::Relaxed) {
+                Ok(_) => return Some(ConnGuard(Arc::clone(active))),
+                Err(next) => cur = next,
+            }
+        }
+    }
+
+    /// The loop of the pipe: one instance at a time, one thread per client, bounded by `MAX_CONNECTIONS`.
     pub fn serve(backend: Arc<Backend>) -> Result<(), String> {
         let descriptor = SecurityDescriptor::for_current_user()?;
+        let active = Arc::new(AtomicUsize::new(0));
         loop {
             let instance = create_instance(&descriptor)?;
             let event = create_event()?;
@@ -810,8 +840,17 @@ mod pipe_win {
                 std::thread::sleep(std::time::Duration::from_millis(200));
                 continue;
             }
+            // M3: refuse a client past the cap (the instance is dropped here, closing the connection)
+            let guard = match acquire_conn(&active, MAX_CONNECTIONS) {
+                Some(g) => g,
+                None => {
+                    eprintln!("pime-ime: the pipe is at its connection limit; refusing a client");
+                    continue;
+                }
+            };
             let backend = Arc::clone(&backend);
             std::thread::spawn(move || {
+                let _guard = guard; // released on drop, even on panic
                 if let Err(error) = serve_client(&instance, &event, &backend) {
                     eprintln!("pime-ime: the client of the pipe stopped: {error}");
                 }
@@ -822,6 +861,31 @@ mod pipe_win {
     /// Keeps the linker honest about the unused import of the handle type.
     #[allow(dead_code)]
     fn unused(_: HWND) {}
+
+    /// M3: the connection cap refuses a client past the limit and frees the slot when a client leaves.
+    #[cfg(test)]
+    mod conn_cap_tests {
+        use super::*;
+
+        #[test]
+        fn ut_m3_the_connection_cap_refuses_past_the_limit_and_frees_on_drop() {
+            let active = Arc::new(AtomicUsize::new(0));
+            let a = acquire_conn(&active, 2).expect("first slot");
+            let b = acquire_conn(&active, 2).expect("second slot");
+            assert_eq!(active.load(Ordering::Relaxed), 2);
+            assert!(
+                acquire_conn(&active, 2).is_none(),
+                "the third client is refused at the cap"
+            );
+            drop(a); // a client leaves
+            assert_eq!(active.load(Ordering::Relaxed), 1);
+            let c = acquire_conn(&active, 2).expect("a slot freed by the departing client");
+            assert_eq!(active.load(Ordering::Relaxed), 2);
+            drop(b);
+            drop(c);
+            assert_eq!(active.load(Ordering::Relaxed), 0, "every slot is released");
+        }
+    }
 }
 
 #[cfg(test)]

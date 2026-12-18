@@ -461,7 +461,7 @@ fn st_035_a_downgrade_into_a_newer_install_is_refused_by_the_real_exe() {
     assert_eq!(code, 1, "{text}");
     assert!(text.contains("downgrade refused") && text.contains("0.3.0"), "{text}");
     assert!(
-        text.contains("uninstall it first or install into the same folder"),
+        text.contains("uninstall it first or install into a different folder"),
         "{text}"
     );
     assert_eq!(

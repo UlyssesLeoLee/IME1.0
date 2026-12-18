@@ -236,6 +236,34 @@ mod tests {
     use windows::Win32::Foundation::S_OK;
     use windows::Win32::UI::TextServices::ITfTextInputProcessorEx;
 
+    /// L2: version.rc must report the same version as Cargo.toml. A version bump that forgets version.rc
+    /// would silently ship a DLL reporting the old version; this pins the numeric FILEVERSION/PRODUCTVERSION
+    /// and the string FileVersion/ProductVersion to `CARGO_PKG_VERSION`.
+    #[test]
+    fn ut_l2_version_rc_matches_the_crate_version() {
+        let rc = include_str!("../version.rc");
+        let v = env!("CARGO_PKG_VERSION");
+        let parts: Vec<&str> = v.split('.').collect();
+        assert_eq!(parts.len(), 3, "CARGO_PKG_VERSION is major.minor.patch: {v}");
+        let numeric = format!("{},{},{},0", parts[0], parts[1], parts[2]);
+        assert!(
+            rc.contains(&format!("FILEVERSION {numeric}")),
+            "version.rc FILEVERSION must be {numeric} (Cargo.toml {v})"
+        );
+        assert!(
+            rc.contains(&format!("PRODUCTVERSION {numeric}")),
+            "version.rc PRODUCTVERSION must be {numeric} (Cargo.toml {v})"
+        );
+        assert!(
+            rc.contains(&format!("\"FileVersion\", \"{v}\"")),
+            "version.rc string FileVersion must be {v}"
+        );
+        assert!(
+            rc.contains(&format!("\"ProductVersion\", \"{v}\"")),
+            "version.rc string ProductVersion must be {v}"
+        );
+    }
+
     /// F1: the frozen COM identities are the deployed values, pinned byte-exact as registry spellings. Changing one
     /// of them orphans every installed registration of the v0.3.5 baseline.
     #[test]

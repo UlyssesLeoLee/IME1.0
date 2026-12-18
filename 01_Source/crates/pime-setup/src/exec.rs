@@ -256,7 +256,7 @@ fn install(
             step: 0,
             what: "pre-flight check".into(),
             cause: format!(
-                "downgrade refused: {} {} is already installed in this folder and is newer than this package ({}); uninstall it first or install into the same folder",
+                "downgrade refused: {} {} is already installed in this folder and is newer than this package ({}); uninstall it first or install into a different folder",
                 crate::plan::PRODUCT, prior.version, plan.version
             ),
             rollback_problems: Vec::new(),
@@ -1406,7 +1406,7 @@ mod tests {
             e.cause.contains("downgrade refused")
                 && e.cause.contains("0.3.5")
                 && e.cause.contains("0.3.4")
-                && e.cause.contains("uninstall it first or install into the same folder"),
+                && e.cause.contains("uninstall it first or install into a different folder"),
             "{e}"
         );
         assert_eq!(b.state, before, "the newer install is left exactly as it was");
@@ -1458,6 +1458,37 @@ mod tests {
         );
         assert!(b.state.registry.is_empty(), "the HKLM keys are removed as before");
         assert!(b.state.files.is_empty());
+    }
+
+    /// M2: the uninstall also removes the per-user **language profile** (`HKCU\...\CTF\TIP\{CLSID}`), not
+    /// only the COM override (G11). Without it a ghost entry lingers in the user's input-method list after
+    /// the HKLM registration is gone. Another product's per-user profile is left alone (UT-061 discipline).
+    #[test]
+    fn ut_m2_the_uninstall_removes_the_per_user_language_profile() {
+        let mut b = machine();
+        install(&mut b, "0.2.0").unwrap();
+        let ours = crate::tsf::HKCU_TIP_KEY.to_lowercase();
+        let foreign = "software\\microsoft\\ctf\\tip\\{aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee}";
+        b.state.hkcu.insert(
+            ours.clone(),
+            vec![(String::new(), RegValue::Str("1".into()))],
+        );
+        b.state.hkcu.insert(
+            foreign.to_string(),
+            vec![(String::new(), RegValue::Str("1".into()))],
+        );
+        let out = uninstall(&mut b, VscodeMode::Skip);
+        assert!(out.warnings.is_empty(), "{:?}", out.warnings);
+        assert!(
+            !b.state.hkcu.contains_key(&ours),
+            "our per-user language profile is gone: {:?}",
+            b.state.hkcu
+        );
+        assert!(
+            b.state.hkcu.contains_key(foreign),
+            "another product's per-user profile stays: {:?}",
+            b.state.hkcu
+        );
     }
 
     #[test]

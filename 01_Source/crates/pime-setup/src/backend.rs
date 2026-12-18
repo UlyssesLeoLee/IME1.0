@@ -454,6 +454,18 @@ pub mod fake {
             self.write_log.push(
                 "remove the per-user COM override of the text service".to_string(),
             );
+            // the per-user language profile goes too (M2): without it the uninstall leaves a ghost entry
+            // in the user's input-method list even though the HKLM registration is gone. Through the same
+            // trait method, so its failure keeps the program like the failure of the COM override does.
+            self.reg_delete_key_hkcu(crate::tsf::HKCU_TIP_KEY).map_err(|error| {
+                format!(
+                    "HKCU\\{} could not be deleted: {error}",
+                    crate::tsf::HKCU_TIP_KEY
+                )
+            })?;
+            self.write_log.push(
+                "remove the per-user language profile of the text service".to_string(),
+            );
             // only the registration of **this** installation goes; another product's stays (UT-061)
             self.state.registered.remove(&k(dll));
             Ok(())

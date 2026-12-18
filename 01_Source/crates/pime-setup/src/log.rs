@@ -17,6 +17,10 @@ use std::path::{Path, PathBuf};
 /// The name of the file in the log directory.
 pub const SETUP_LOG_NAME: &str = "setup.log";
 
+/// L1: past this size the log is rotated to `setup.log.1` on the next open (best-effort), bounding the
+/// disk an append-only log can consume across repeated reinstalls to ~2 MiB of history.
+const MAX_LOG_BYTES: u64 = 1024 * 1024;
+
 /// Appends one line per call; opened once per run, so every run gets its own block in the file.
 pub struct SetupLog {
     file: std::fs::File,
@@ -24,12 +28,21 @@ pub struct SetupLog {
 
 impl SetupLog {
     /// Creates the folder if it is missing and opens (or creates) `<dir>/setup.log` for appending.
+    /// L1: an overgrown log (past `MAX_LOG_BYTES`) is first rotated to `setup.log.1` (replacing the
+    /// previous backup), so repeated reinstalls cannot grow it without bound. Best-effort: a rotation
+    /// failure is swallowed and the append below still works on the old file.
     pub fn open(dir: &Path) -> std::io::Result<SetupLog> {
         std::fs::create_dir_all(dir)?;
+        let path = dir.join(SETUP_LOG_NAME);
+        if let Ok(meta) = std::fs::metadata(&path) {
+            if meta.len() > MAX_LOG_BYTES {
+                let _ = std::fs::rename(&path, dir.join("setup.log.1"));
+            }
+        }
         let file = std::fs::OpenOptions::new()
             .create(true)
             .append(true)
-            .open(dir.join(SETUP_LOG_NAME))?;
+            .open(path)?;
         Ok(SetupLog { file })
     }
 
@@ -80,6 +93,28 @@ mod tests {
         drop(log);
         let text = std::fs::read_to_string(d.join(SETUP_LOG_NAME)).unwrap();
         assert_eq!(text, "first\nsecond\nthird\n");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    /// L1: an overgrown setup.log is rotated to setup.log.1 on the next open, so repeated reinstalls
+    /// cannot grow the log without bound; a fresh log starts after rotation. A small log is untouched
+    /// (the append semantics of G10, covered above).
+    #[test]
+    fn ut_l1_an_overgrown_log_is_rotated_on_open() {
+        let d = dir("rotate");
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let big = vec![b'x'; (MAX_LOG_BYTES as usize) + 1];
+        std::fs::write(d.join(SETUP_LOG_NAME), &big).unwrap();
+        let mut log = SetupLog::open(&d).unwrap();
+        log.line("fresh");
+        drop(log);
+        assert!(
+            d.join("setup.log.1").is_file(),
+            "the old log was rotated to setup.log.1"
+        );
+        let text = std::fs::read_to_string(d.join(SETUP_LOG_NAME)).unwrap();
+        assert_eq!(text, "fresh\n", "a fresh log starts after rotation");
         let _ = std::fs::remove_dir_all(&d);
     }
 

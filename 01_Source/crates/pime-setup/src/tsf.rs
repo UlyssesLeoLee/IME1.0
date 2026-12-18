@@ -28,6 +28,14 @@ pub const COM_CLASS_KEY: &str = r"Software\Classes\CLSID\{43F95ED1-95B4-421D-8F5
 pub const HKCU_COM_CLASS_KEY: &str =
     r"Software\Classes\CLSID\{43F95ED1-95B4-421D-8F5A-837128C2D854}";
 
+/// The per-user **language profile** of the text service (relative to HKCU), the entry Windows shows in
+/// the user's input-method list. The uninstall removes it too (M2): G11 removes the COM override above,
+/// but without this the per-user profile lingers as a ghost entry after the HKLM registration is gone.
+/// It is the same CLSID as `TIP_KEY`, under the per-user hive instead of HKLM. An upgrade deliberately
+/// preserves it (the migration keeps the user's profiles); only the uninstall removes it.
+pub const HKCU_TIP_KEY: &str =
+    r"Software\Microsoft\CTF\TIP\{43F95ED1-95B4-421D-8F5A-837128C2D854}";
+
 /// The keys the uninstall removes: the input method itself (its language profiles and its categories) and its COM
 /// class.
 pub const KEYS: [&str; 2] = [TIP_KEY, COM_CLASS_KEY];

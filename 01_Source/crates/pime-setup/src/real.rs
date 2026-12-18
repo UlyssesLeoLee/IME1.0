@@ -849,6 +849,10 @@ impl Backend for RealBackend {
         let hkcu = crate::tsf::HKCU_COM_CLASS_KEY;
         self.reg_delete_key_hkcu(hkcu)
             .map_err(|error| format!("HKCU\\{hkcu} could not be deleted: {error}"))?;
+        // the per-user language profile goes too (M2), so no ghost entry lingers in the input-method list
+        let tip = crate::tsf::HKCU_TIP_KEY;
+        self.reg_delete_key_hkcu(tip)
+            .map_err(|error| format!("HKCU\\{tip} could not be deleted: {error}"))?;
         Ok(())
     }
 }
