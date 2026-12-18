@@ -71,6 +71,10 @@ path = "../../tests/rust/settings_io.rs"
 name = "plugin_languages"
 path = "../../tests/rust/plugin_languages.rs"
 
+[[test]]
+name = "ime_multi_agent"
+path = "../../tests/rust/ime_multi_agent.rs"
+
 [[bin]]
 name = "pime-core"
 path = "src/main.rs"
