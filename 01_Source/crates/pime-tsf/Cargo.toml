@@ -59,6 +59,10 @@ path = "../../tests/tsf/ime_dpi_language.rs"
 name = "ime_permission_levels"
 path = "../../tests/tsf/ime_permission_levels.rs"
 
+[[test]]
+name = "ime_e2e"
+path = "tests/ime_e2e.rs"
+
 [dependencies]
 pime-core = { path = "../pime-core" }
 # The privacy and the safety rules of TASE are shared: the text service asks the same policy the extension and the

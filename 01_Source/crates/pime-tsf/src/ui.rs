@@ -117,3 +117,139 @@ impl CandidateUi for RecordingUi {
         self.visible
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn view(rows: usize) -> CandidateView {
+        CandidateView {
+            rows: (0..rows)
+                .map(|i| CandidateRow {
+                    label: (i + 1).to_string(),
+                    text: format!("row {i}"),
+                    detail: "rule · valid".to_string(),
+                })
+                .collect(),
+            selected_in_page: 0,
+            page: 0,
+            page_count: 1,
+        }
+    }
+
+    const ANCHOR: Anchor = Anchor {
+        x: 100,
+        y: 200,
+        line_height: 18,
+    };
+
+    /// The recording double remembers exactly the view and the anchor it was asked to show, and reports the list as
+    /// visible — this is what the controller reads back to know the user can see the candidates.
+    #[test]
+    fn the_recording_double_remembers_what_it_was_asked_to_show() {
+        let mut ui = RecordingUi::default();
+        let view = view(3);
+        assert!(ui.show(&view, ANCHOR), "a drawable list is visible");
+        assert_eq!(ui.last, Some((view.clone(), ANCHOR)));
+        assert!(ui.is_visible());
+        assert_eq!(ui.shows, 1);
+        assert_eq!(ui.hides, 0);
+    }
+
+    /// A window that cannot be drawn (refuse) reports "not visible": the caller must treat it like a hidden window
+    /// and may not eat a key behind a list nobody sees. The request itself is still recorded.
+    #[test]
+    fn a_window_that_cannot_be_drawn_reports_not_visible_but_records_the_request() {
+        let mut ui = RecordingUi::default();
+        ui.refuse = true;
+        let view = view(2);
+        assert!(!ui.show(&view, ANCHOR));
+        assert_eq!(ui.last, Some((view, ANCHOR)), "the request is recorded either way");
+        assert!(!ui.is_visible());
+    }
+
+    /// Hiding is idempotent: the controller calls it after `show` failed, after focus loss and after deactivation, and
+    /// each call must count (the transcript uses the counters as evidence of the window lifecycle).
+    #[test]
+    fn hiding_is_idempotent_and_every_hide_is_counted() {
+        let mut ui = RecordingUi::default();
+        ui.show(&view(1), ANCHOR);
+        ui.hide();
+        ui.hide();
+        assert!(!ui.is_visible());
+        assert_eq!(ui.hides, 2);
+    }
+
+    /// A fresh list has no action waiting: `take_action` must not invent one (the controller treats `Some` as a user
+    /// or host request that writes text).
+    #[test]
+    fn a_fresh_list_has_no_action_waiting() {
+        let mut ui = RecordingUi::default();
+        assert_eq!(ui.take_action(), None);
+        ui.show(&view(1), ANCHOR);
+        assert_eq!(ui.take_action(), None, "showing the list is not an action");
+    }
+
+    /// A window implementation can queue actions that arrive while the text service is busy (a host that calls back
+    /// from inside `UpdateUIElement`); the contract says they wait here instead of being lost.
+    #[test]
+    fn a_window_can_hand_back_actions_that_arrived_while_the_service_was_busy() {
+        struct QueueUi {
+            pending: Vec<ListAction>,
+        }
+        impl CandidateUi for QueueUi {
+            fn show(&mut self, _: &CandidateView, _: Anchor) -> bool {
+                self.pending.push(ListAction::Finalize);
+                true
+            }
+            fn hide(&mut self) {}
+            fn is_visible(&self) -> bool {
+                true
+            }
+            fn take_action(&mut self) -> Option<ListAction> {
+                if self.pending.is_empty() {
+                    None
+                } else {
+                    Some(self.pending.remove(0))
+                }
+            }
+        }
+        let mut ui = QueueUi {
+            pending: vec![ListAction::Select(1), ListAction::Take(0), ListAction::Abort],
+        };
+        assert_eq!(ui.take_action(), Some(ListAction::Select(1)));
+        assert_eq!(ui.take_action(), Some(ListAction::Take(0)));
+        assert_eq!(ui.take_action(), Some(ListAction::Abort));
+        assert_eq!(ui.take_action(), None);
+    }
+
+    /// The guard passes the value of the callback through; a panic inside it answers the fallback instead of
+    /// unwinding (a panic that leaves the module would cross a COM or `extern "system"` frame and kill the host).
+    #[test]
+    fn the_guard_passes_values_through_and_turns_a_panic_into_the_fallback() {
+        assert_eq!(guard(0, || 7), 7);
+        assert_eq!(guard(false, || panic!("host frame panicked (test)")), false);
+        let got = guard(Some(view(1)), || Some(view(2)));
+        assert_eq!(got, Some(view(2)));
+        assert_eq!(
+            guard(Some(view(1)), || -> Option<CandidateView> { panic!("again (test)") }),
+            Some(view(1))
+        );
+        // the guard stays usable after a panic
+        assert_eq!(guard(3, || 4), 4);
+    }
+
+    /// The sink that drops every action accepts each action of the protocol and never unwinds.
+    #[test]
+    fn the_no_sink_drops_every_action_without_unwinding() {
+        let sink = no_sink();
+        for action in [
+            ListAction::Select(0),
+            ListAction::Take(0),
+            ListAction::Finalize,
+            ListAction::Abort,
+        ] {
+            sink(action);
+        }
+    }
+}

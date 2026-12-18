@@ -108,6 +108,7 @@ fn icon_path(name: &str) -> String {
 const THREADING_MODEL: &str = "Apartment";
 /// Explicit `Software\Classes` (not HKCR): HKCR is a merged view and would hide which hive a write lands in.
 const CLASSES_CLSID: &str = r"Software\Classes\CLSID";
+/// FROZEN language ids of the three profiles; pinned to `pime_core::profiles` by the lock test below, see there.
 const LANGID_ZH_CN: u16 = 0x0804;
 const LANGID_EN_US: u16 = 0x0409;
 const LANGID_JA_JP: u16 = 0x0411;
@@ -1341,6 +1342,67 @@ mod tests {
         }
         assert_eq!(machine.profiles, user.profiles);
         assert_eq!(machine.categories, user.categories);
+    }
+
+    /// F1 (cross-crate lock): what the registration writes must be exactly the frozen constants of
+    /// `pime_core::profiles` — the CLSID, the three profile GUIDs and the three language ids, both as the COM
+    /// `GUID` the TSF APIs take and as the registry spelling. Changing either side alone orphans every installed
+    /// registration of the v0.3.5 baseline; changing both sides at once is a product identity change, not a version.
+    #[test]
+    fn f1_the_registration_guids_equal_the_frozen_core_constants() {
+        let as_u128 = |g: &pime_core::profiles::Guid| {
+            u128::from(g.data1) << 96
+                | u128::from(g.data2) << 80
+                | u128::from(g.data3) << 64
+                | u128::from(u64::from_be_bytes(g.data4))
+        };
+        assert_eq!(
+            CLSID_PIME.to_u128(),
+            as_u128(&pime_core::profiles::PIME_CLSID),
+            "the CLSID the class factory matches and the plan writes"
+        );
+        assert_eq!(
+            guid_braced(&CLSID_PIME),
+            pime_core::profiles::PIME_CLSID.to_braced_string(),
+            "the registry spelling of the CLSID"
+        );
+        let own: Vec<(u16, GUID)> = product_profiles().iter().map(|p| (p.langid, p.guid)).collect();
+        assert_eq!(
+            own,
+            vec![
+                (LANGID_ZH_CN, PROFILE_ZH),
+                (LANGID_EN_US, PROFILE_EN),
+                (LANGID_JA_JP, PROFILE_JA)
+            ],
+            "the three deployed profiles"
+        );
+        for (langid, guid) in [
+            (LANGID_ZH_CN, PROFILE_ZH),
+            (LANGID_EN_US, PROFILE_EN),
+            (LANGID_JA_JP, PROFILE_JA),
+        ] {
+            let (core_langid, core_profile) = match langid {
+                0x0804 => (
+                    pime_core::profiles::LANGID_ZH_CN,
+                    pime_core::profiles::PROFILE_ZH,
+                ),
+                0x0409 => (
+                    pime_core::profiles::LANGID_EN_US,
+                    pime_core::profiles::PROFILE_EN,
+                ),
+                _ => (
+                    pime_core::profiles::LANGID_JA_JP,
+                    pime_core::profiles::PROFILE_JA,
+                ),
+            };
+            assert_eq!(langid, core_langid);
+            assert_eq!(guid.to_u128(), as_u128(&core_profile), "profile {langid:#06x}");
+            assert_eq!(
+                guid_braced(&guid),
+                core_profile.to_braced_string(),
+                "the registry spelling of the profile {langid:#06x}"
+            );
+        }
     }
 
     #[test]

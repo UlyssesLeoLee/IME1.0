@@ -886,4 +886,49 @@ mod tests {
             );
         }
     }
+
+    /// A panic in the handler of ANY message the window procedure handles answers that message's safe answer: the
+    /// popup never activates (a click must not steal the focus), a background erase answers "erased", a paint cycle
+    /// is ended, and every other message gets the default processing. None of this may unwind into the host frame.
+    #[test]
+    fn a_panic_in_the_handler_of_any_handled_message_answers_that_messages_safe_answer() {
+        let cases: &[(u32, LRESULT)] = &[
+            (WM_MOUSEACTIVATE, LRESULT(MA_NOACTIVATE as isize)),
+            (WM_ERASEBKGND, LRESULT(1)),
+            (WM_PAINT, LRESULT(0)),
+        ];
+        for &(msg, want) in cases {
+            assert_eq!(
+                contained(msg, panics, default_must_not_run),
+                want,
+                "message {msg:#x} after a panic"
+            );
+        }
+        // a click (WM_LBUTTONDOWN) and the destroy message have no fixed safe answer: the default processing runs
+        for msg in [WM_LBUTTONDOWN, WM_NCDESTROY] {
+            assert_eq!(
+                contained(msg, panics, || LRESULT(77)),
+                LRESULT(77),
+                "message {msg:#x} after a panic falls back to the default"
+            );
+            assert_eq!(
+                contained(msg, || LRESULT(5), || LRESULT(77)),
+                LRESULT(5),
+                "message {msg:#x} without a panic is passed through"
+            );
+        }
+    }
+
+    /// The window class is registered once per process; a second registration (another load of the code, another
+    /// thread) must be tolerated, not treated as a failure. Registration is a plain process-local call: no window
+    /// is created here.
+    #[test]
+    fn the_window_class_registers_once_and_a_second_registration_is_tolerated() {
+        let instance = module_instance().expect("the module handle of the test binary");
+        assert!(register_class(instance).is_ok(), "first registration");
+        assert!(
+            register_class(instance).is_ok(),
+            "the class is already registered: tolerated, not an error"
+        );
+    }
 }
