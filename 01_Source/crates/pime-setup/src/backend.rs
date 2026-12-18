@@ -48,6 +48,10 @@ pub trait Backend {
     fn reg_write_key(&mut self, key: &str, values: &[(String, RegValue)]) -> io::Result<()>;
     /// Deletes the key and everything below it; a missing key is not an error.
     fn reg_delete_key(&mut self, key: &str) -> io::Result<()>;
+    /// The same as [`Backend::reg_delete_key`], relative to `HKEY_CURRENT_USER` (G11): the per-user COM
+    /// override of the text service takes precedence over the machine registration, so the uninstall removes
+    /// it with the HKLM keys. A missing key is not an error.
+    fn reg_delete_key_hkcu(&mut self, key: &str) -> io::Result<()>;
 
     /// Runs a program to completion without a window and returns its exit code.
     fn run(&mut self, program: &Path, args: &[String]) -> io::Result<i32>;
@@ -82,6 +86,9 @@ pub mod fake {
         pub files: BTreeMap<String, Vec<u8>>,
         pub dirs: BTreeSet<String>,
         pub registry: BTreeMap<String, Vec<(String, RegValue)>>,
+        /// The HKCU registry of the fake machine (G11): the per-user COM override lives here, and the tests
+        /// assert that only the key of this product is removed.
+        pub hkcu: BTreeMap<String, Vec<(String, RegValue)>>,
         pub registered: BTreeSet<String>,
         pub pending_delete: Vec<String>,
     }
@@ -378,6 +385,12 @@ pub mod fake {
             Ok(())
         }
 
+        fn reg_delete_key_hkcu(&mut self, key: &str) -> io::Result<()> {
+            self.tick()?;
+            self.state.hkcu.remove(&key.to_lowercase());
+            Ok(())
+        }
+
         fn run(&mut self, program: &Path, args: &[String]) -> io::Result<i32> {
             self.tick()?;
             self.commands
@@ -417,8 +430,8 @@ pub mod fake {
         }
 
         /// The fake removes the registration of the input method (the language profiles are gone with the text
-        /// service entry) and writes it into the log, so a test can see that the uninstall did it **before** the
-        /// files are deleted.
+        /// service entry) and the per-user COM override, and writes it into the log, so a test can see that the
+        /// uninstall did it **before** the files are deleted.
         fn unregister_the_input_method(&mut self, dll: &Path) -> Result<(), String> {
             self.tick().map_err(|error| error.to_string())?;
             self.events.push("unregister the input method".to_string());
@@ -430,6 +443,17 @@ pub mod fake {
             for key in crate::tsf::KEYS {
                 self.state.registry.remove(&key.to_lowercase());
             }
+            // the per-user COM override goes with the rest (G11), through the same trait method the real
+            // backend uses, so its failure keeps the program like the failure of the HKLM keys does
+            self.reg_delete_key_hkcu(crate::tsf::HKCU_COM_CLASS_KEY).map_err(|error| {
+                format!(
+                    "HKCU\\{} could not be deleted: {error}",
+                    crate::tsf::HKCU_COM_CLASS_KEY
+                )
+            })?;
+            self.write_log.push(
+                "remove the per-user COM override of the text service".to_string(),
+            );
             // only the registration of **this** installation goes; another product's stays (UT-061)
             self.state.registered.remove(&k(dll));
             Ok(())

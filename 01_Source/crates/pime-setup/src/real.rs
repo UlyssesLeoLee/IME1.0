@@ -35,9 +35,10 @@ use windows::Win32::System::LibraryLoader::{
     LOAD_LIBRARY_SEARCH_SYSTEM32, SetDefaultDllDirectories,
 };
 use windows::Win32::System::Registry::{
-    HKEY, HKEY_LOCAL_MACHINE, KEY_READ, KEY_SET_VALUE, KEY_WOW64_64KEY, REG_DWORD, REG_MULTI_SZ,
-    REG_OPTION_NON_VOLATILE, REG_SZ, REG_VALUE_TYPE, RegCloseKey, RegCreateKeyExW, RegDeleteTreeW,
-    RegEnumValueW, RegOpenKeyExW, RegQueryInfoKeyW, RegQueryValueExW, RegSetValueExW,
+    HKEY, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, KEY_READ, KEY_SET_VALUE, KEY_WOW64_64KEY,
+    REG_DWORD, REG_MULTI_SZ, REG_OPTION_NON_VOLATILE, REG_SZ, REG_VALUE_TYPE, RegCloseKey,
+    RegCreateKeyExW, RegDeleteTreeW, RegEnumValueW, RegOpenKeyExW, RegQueryInfoKeyW,
+    RegQueryValueExW, RegSetValueExW,
 };
 use windows::Win32::System::SystemInformation::{
     GetLocalTime, GetSystemDirectoryW, GetSystemWindowsDirectoryW,
@@ -784,6 +785,18 @@ impl Backend for RealBackend {
         }
     }
 
+    fn reg_delete_key_hkcu(&mut self, key: &str) -> io::Result<()> {
+        let name = wide(OsStr::new(key));
+        // SAFETY: `name` is NUL-terminated and outlives the call. Deleting the GUID key removes the whole
+        // per-user COM override including its `InProcServer32` sub-key (G11); a missing key is not an error.
+        let status = unsafe { RegDeleteTreeW(HKEY_CURRENT_USER, PCWSTR(name.as_ptr())) };
+        match status {
+            WIN32_ERROR(0) => Ok(()),
+            s if s == ERROR_FILE_NOT_FOUND => Ok(()),
+            s => Err(win_err(s)),
+        }
+    }
+
     fn run(&mut self, program: &Path, args: &[String]) -> io::Result<i32> {
         let mut child = Command::new(program)
             .args(args)
@@ -819,17 +832,23 @@ impl Backend for RealBackend {
     }
 
     /// The input method leaves the system here: its language profiles (the entries "IME1.0 ..." in the list of
-    /// Windows), its categories and its COM class.
+    /// Windows), its categories, its COM class, and the per-user COM override (G11).
     ///
     /// The keys are deleted **by the installer itself**, not by `regsvr32 /u`: that one has to load the DLL of
     /// the text service, and a scanner on this machine can refuse to load a freshly installed binary - then the
     /// entries would stay in the list of Windows while the program is already deleted, and there would be no way
-    /// left to remove them (the report of the user on 2026-11-24).
+    /// left to remove them (the report of the user on 2026-11-24). The per-user override takes precedence over
+    /// the machine registration, so it must go too: with the files deleted it would otherwise keep pointing at
+    /// a DLL that no longer exists. When any of the keys cannot be removed, the uninstall keeps the program, so
+    /// it can be tried again.
     fn unregister_the_input_method(&mut self, _dll: &Path) -> Result<(), String> {
         for key in crate::tsf::KEYS {
             self.reg_delete_key(key)
                 .map_err(|error| format!("{key} could not be deleted: {error}"))?;
         }
+        let hkcu = crate::tsf::HKCU_COM_CLASS_KEY;
+        self.reg_delete_key_hkcu(hkcu)
+            .map_err(|error| format!("HKCU\\{hkcu} could not be deleted: {error}"))?;
         Ok(())
     }
 }
