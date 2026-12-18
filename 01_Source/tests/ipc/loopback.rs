@@ -1183,3 +1183,205 @@ fn ut_ipc_per_user_pipe_name_is_built_from_the_token_sid() {
     let name = PipeName::for_sid(&sid).unwrap();
     assert_eq!(name.as_str(), format!(r"\\.\pipe\PIME-IPC-1-{sid}"));
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Multi-agent concurrent input: real named pipe + REAL core sessions, mock hosts.
+//
+// it_003 above proves transport isolation with an echo handler. This test proves the
+// full stack: N agents, each with its own core session, inputting AT THE SAME TIME
+// over one pipe endpoint — snapshots, excerpts and predictions never cross agents.
+
+/// The per-connection handler: every frame is dispatched by the shared real core.
+fn core_handle(mut conn: PipeConnection, core: &Arc<Mutex<pime_core::protocol::Core>>) {
+    loop {
+        let frame = match conn.recv_within(Duration::from_millis(200)) {
+            Ok(f) => f,
+            Err(IpcError::Timeout) => continue,
+            Err(_) => return,
+        };
+        let reply = core.lock().unwrap().handle_line(&frame.text);
+        if conn.send(FrameClass::Control, &reply).is_err() {
+            return;
+        }
+    }
+}
+
+#[test]
+fn it_multi_agent_concurrent_core_sessions_over_one_pipe() {
+    use pime_core::protocol::Core;
+    use std::sync::Barrier;
+
+    const AGENTS: usize = 6;
+    const ROUNDS: usize = 5;
+
+    let name = unique_test_pipe_name().expect("unique name");
+    let cfg = ServerConfig::new(ServerPolicy::new(master(), roles()).unwrap());
+    let mut listener = Listener::bind(name.clone(), cfg).expect("bind");
+    let stop = listener.stop_handle();
+    let core = Arc::new(Mutex::new(Core::new()));
+    let server_core = Arc::clone(&core);
+    let join =
+        thread::spawn(move || listener.serve(AGENTS + 2, move |c| core_handle(c, &server_core)));
+
+    let ask = |conn: &mut PipeConnection, text: &str| -> Json {
+        parse(
+            &conn
+                .request_within(text, Duration::from_secs(3))
+                .expect("reply")
+                .text,
+        )
+    };
+    let ok = |r: &Json| r.get("ok").and_then(Json::as_bool) == Some(true);
+
+    // One agent = one session + one snapshot, opened up front over a single connection.
+    let mut setup = connect(&name, &creds("bridge", &["snapshot"]), &ClientConfig::default())
+        .expect("setup connect");
+    let mut sessions = Vec::new();
+    let mut snaps = Vec::new();
+    for i in 0..AGENTS {
+        // 32 bytes with >= 8 distinct values (IdGen rejects constant buffers), unique per agent
+        let entropy: String = (0..32u8)
+            .map(|b| {
+                format!(
+                    "{:02x}",
+                    b.wrapping_mul(11)
+                        .wrapping_add((i as u8) * 7)
+                        .wrapping_add(3)
+                )
+            })
+            .collect();
+        let r = ask(
+            &mut setup,
+            &format!(
+                r#"{{"op":"session.open","id":{},"locale":"en-US","entropy":"{}","settings":{{}}}}"#,
+                i, entropy
+            ),
+        );
+        assert!(ok(&r), "agent {i} session.open: {r:?}");
+        sessions.push(r.get("session").and_then(Json::as_str).unwrap().to_string());
+        let text = format!("fn agent{i}() {{ let marker = {i}; }}\n");
+        let r = ask(
+            &mut setup,
+            &format!(
+                r#"{{"op":"ctx.snapshot","id":{},"session":"{}","uri":"file:///w/agent{i}.rs","version":1,"text":{},"languageId":"rust","selection":{{"start":{{"line":0,"character":0}},"end":{{"line":0,"character":0}}}},"isDirty":true,"fileName":"agent{i}.rs"}}"#,
+                100 + i,
+                sessions[i],
+                Json::str(&text).to_json_string()
+            ),
+        );
+        assert!(ok(&r), "agent {i} ctx.snapshot: {r:?}");
+        // ctx.snapshot replies with a meta OBJECT; the id is at snapshot.snapshot_id
+        snaps.push(
+            r.get("snapshot")
+                .and_then(|m| m.get("snapshot_id"))
+                .and_then(Json::as_str)
+                .unwrap()
+                .to_string(),
+        );
+    }
+    drop(setup);
+
+    // N agents input concurrently: own excerpt must succeed and contain ONLY their
+    // marker; another agent's snapshot must be refused; predict must answer.
+    let own_ok = Arc::new(AtomicUsize::new(0));
+    let cross_denied = Arc::new(AtomicUsize::new(0));
+    let predict_ok = Arc::new(AtomicUsize::new(0));
+    let sessions = Arc::new(sessions);
+    let snaps = Arc::new(snaps);
+    let barrier = Arc::new(Barrier::new(AGENTS));
+    let handles: Vec<_> = (0..AGENTS)
+        .map(|i| {
+            let (name, sessions, snaps, barrier) = (
+                name.clone(),
+                Arc::clone(&sessions),
+                Arc::clone(&snaps),
+                Arc::clone(&barrier),
+            );
+            let (own_ok, cross_denied, predict_ok) = (
+                Arc::clone(&own_ok),
+                Arc::clone(&cross_denied),
+                Arc::clone(&predict_ok),
+            );
+            thread::spawn(move || {
+                let mut conn = connect(&name, &creds("bridge", &["snapshot"]), &ClientConfig::default())
+                    .expect("agent connect");
+                // true concurrency: every agent starts its first round at the same moment
+                barrier.wait();
+                for round in 0..ROUNDS {
+                    let base = (i * 1000 + round * 10) as i64;
+                    let r = ask(
+                        &mut conn,
+                        &format!(
+                            r#"{{"op":"ctx.excerpt","id":{},"session":"{}","snapshot_id":"{}","cursor":0,"before":200,"after":200}}"#,
+                            base + 1,
+                            sessions[i],
+                            snaps[i]
+                        ),
+                    );
+                    assert!(ok(&r), "agent {i} round {round} own excerpt: {r:?}");
+                    let text = r
+                        .get("excerpt")
+                        .and_then(|e| e.get("text"))
+                        .and_then(Json::as_str)
+                        .unwrap();
+                    assert!(
+                        text.contains(&format!("agent{i}")),
+                        "agent {i} read foreign text: {text:?}"
+                    );
+                    // isolation: no OTHER agent's marker may appear in this excerpt
+                    for j in 0..AGENTS {
+                        if j != i {
+                            assert!(
+                                !text.contains(&format!("agent{j}")),
+                                "agent {i} saw agent {j}'s marker in its own excerpt: {text:?}"
+                            );
+                        }
+                    }
+                    own_ok.fetch_add(1, Ordering::SeqCst);
+
+                    let j = (i + 1) % AGENTS;
+                    let r = ask(
+                        &mut conn,
+                        &format!(
+                            r#"{{"op":"ctx.excerpt","id":{},"session":"{}","snapshot_id":"{}","cursor":0}}"#,
+                            base + 2,
+                            sessions[i],
+                            snaps[j]
+                        ),
+                    );
+                    assert!(!ok(&r), "agent {i} READ agent {j}'s snapshot: {r:?}");
+                    cross_denied.fetch_add(1, Ordering::SeqCst);
+
+                    let r = ask(
+                        &mut conn,
+                        &format!(
+                            r#"{{"op":"predict","id":{},"session":"{}","language":"rust","prefix":"fnm","limit":2}}"#,
+                            base + 3,
+                            sessions[i]
+                        ),
+                    );
+                    assert!(ok(&r), "agent {i} predict: {r:?}");
+                    assert!(
+                        r.get("candidates").and_then(Json::as_array).is_some(),
+                        "agent {i} predict must answer with candidates: {r:?}"
+                    );
+                    predict_ok.fetch_add(1, Ordering::SeqCst);
+                }
+            })
+        })
+        .collect();
+    for h in handles {
+        h.join().expect("agent thread");
+    }
+    assert_eq!(own_ok.load(Ordering::SeqCst), AGENTS * ROUNDS);
+    assert_eq!(cross_denied.load(Ordering::SeqCst), AGENTS * ROUNDS);
+    assert_eq!(predict_ok.load(Ordering::SeqCst), AGENTS * ROUNDS);
+
+    stop.signal();
+    let end = Instant::now() + Duration::from_secs(5);
+    while !join.is_finished() && Instant::now() < end {
+        thread::sleep(Duration::from_millis(10));
+    }
+    assert!(join.is_finished(), "serve did not stop within 5 s");
+    join.join().expect("serve thread").expect("serve ends cleanly");
+}
