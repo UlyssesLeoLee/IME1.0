@@ -162,6 +162,33 @@ fn read_prior_manifest(
     }
 }
 
+/// True when version `a` is strictly newer than `b` (F2).
+///
+/// The versions are compared **numerically by dot-separated segment**, never as text: 0.10.0 > 0.9.0.
+/// A missing or non-numeric segment compares as 0, and a pre-release suffix is ignored (the installer
+/// only ever ships x.y.z).
+fn version_is_newer(a: &str, b: &str) -> bool {
+    let segments = |v: &str| -> Vec<u64> {
+        v.split('.')
+            .map(|s| {
+                s.chars()
+                    .take_while(|c| c.is_ascii_digit())
+                    .collect::<String>()
+                    .parse::<u64>()
+                    .unwrap_or(0)
+            })
+            .collect()
+    };
+    let (a, b) = (segments(a), segments(b));
+    for i in 0..a.len().max(b.len()) {
+        let (x, y) = (a.get(i).copied().unwrap_or(0), b.get(i).copied().unwrap_or(0));
+        if x != y {
+            return x > y;
+        }
+    }
+    false
+}
+
 /// Entries of the pending-rename list that would act on a file inside `prefix` at the next restart. Folders (the
 /// prefix itself and its parents) are harmless, Windows only removes a folder that is empty by then, and so are the
 /// names this installer renamed its in-use files to (no install ever writes such a name).
@@ -219,6 +246,22 @@ fn install(
 ) -> Result<Outcome, ExecError> {
     refuse_while_deletions_are_pending(plan, b, log)?;
     let prior = read_prior_manifest(b, plan, log);
+    // F2: an older package must never silently replace a newer install in the same folder. Refused at
+    // step 0, before any file or registry change, so the existing install is left exactly as it was; the
+    // same version stays the idempotent reinstall it always was, an older one is the normal upgrade.
+    if let Some(prior) = &prior
+        && version_is_newer(&prior.version, &plan.version)
+    {
+        return Err(ExecError {
+            step: 0,
+            what: "pre-flight check".into(),
+            cause: format!(
+                "downgrade refused: {} {} is already installed in this folder and is newer than this package ({}); uninstall it first or install into the same folder",
+                crate::plan::PRODUCT, prior.version, plan.version
+            ),
+            rollback_problems: Vec::new(),
+        });
+    }
     // Another install elsewhere owns the Add/Remove Programs entry (and the registration): installing here would orphan it.
     if plan
         .steps
@@ -1342,6 +1385,141 @@ mod tests {
         assert_eq!(
             b.file(&format!(r"{PREFIX}\uninstall.exe")).unwrap(),
             b"setup-0.2.0"
+        );
+    }
+
+    // -------------------------------------------------------------------------------------------------
+    // F2 (lane): an older package must never silently replace a newer install in the same folder. The
+    // versions are compared numerically by segment (0.10.0 > 0.9.0, never as text), the refusal happens
+    // at step 0 before anything changes, and the same version stays the idempotent reinstall it was.
+    // -------------------------------------------------------------------------------------------------
+
+    #[test]
+    fn ut_f2_a_downgrade_into_a_newer_install_is_refused_before_anything_changes() {
+        let mut b = machine();
+        install(&mut b, "0.3.5").unwrap();
+        let before = b.state.clone();
+        b.write_log.clear();
+        let e = install(&mut b, "0.3.4").unwrap_err();
+        assert_eq!(e.step, 0, "the pre-flight check refuses it: {e}");
+        assert!(
+            e.cause.contains("downgrade refused")
+                && e.cause.contains("0.3.5")
+                && e.cause.contains("0.3.4")
+                && e.cause.contains("uninstall it first or install into the same folder"),
+            "{e}"
+        );
+        assert_eq!(b.state, before, "the newer install is left exactly as it was");
+        assert!(b.write_log.is_empty(), "{:?}", b.write_log);
+    }
+
+    #[test]
+    fn ut_f2_versions_are_compared_by_numeric_segments_not_as_text() {
+        assert!(version_is_newer("0.10.0", "0.9.0"));
+        assert!(version_is_newer("0.3.5", "0.3.4"));
+        assert!(version_is_newer("1.0.0", "0.9.9"));
+        assert!(version_is_newer("0.3.10", "0.3.9"));
+        assert!(!version_is_newer("0.3.5", "0.3.5"), "the same version is not newer");
+        assert!(!version_is_newer("0.3.4", "0.3.5"));
+        // a missing or non-numeric segment compares as 0; a pre-release suffix is ignored
+        assert!(!version_is_newer("0.3.5-rc1", "0.3.5"));
+        assert!(!version_is_newer("0.3.5", "0.3.5.1"), "a longer equal prefix is newer");
+        assert!(version_is_newer("0.3.5.1", "0.3.5"));
+        assert!(!version_is_newer("0.3.5", "0.3.5.0"));
+    }
+
+    // -------------------------------------------------------------------------------------------------
+    // G11 (lane): the uninstall removes the per-user COM override of the text service. That key takes
+    // precedence over the machine registration (REAL_MACHINE_CHECKLIST, 2026-11-23), so it must go with
+    // the rest, or a stale DLL path outlives the uninstall. Nothing else of the user's is touched.
+    // -------------------------------------------------------------------------------------------------
+
+    #[test]
+    fn ut_g11_the_uninstall_removes_the_per_user_com_override_of_the_text_service() {
+        let mut b = machine();
+        install(&mut b, "0.2.0").unwrap();
+        let ours = crate::tsf::HKCU_COM_CLASS_KEY.to_lowercase();
+        let foreign = "software\\classes\\clsid\\{aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee}\\inprocserver32";
+        b.state.hkcu.insert(
+            ours.clone(),
+            vec![(String::new(), RegValue::Str(r"D:\dev16\pime_tsf.dll".into()))],
+        );
+        b.state.hkcu.insert(
+            foreign.to_string(),
+            vec![(String::new(), RegValue::Str(r"C:\other\dll".into()))],
+        );
+        let out = uninstall(&mut b, VscodeMode::Skip);
+        assert!(out.warnings.is_empty(), "{:?}", out.warnings);
+        assert!(!b.state.hkcu.contains_key(&ours), "the override is removed: {:?}", b.state.hkcu);
+        assert!(
+            b.state.hkcu.contains_key(foreign),
+            "another product's key stays: {:?}",
+            b.state.hkcu
+        );
+        assert!(b.state.registry.is_empty(), "the HKLM keys are removed as before");
+        assert!(b.state.files.is_empty());
+    }
+
+    #[test]
+    fn ut_g11_a_failure_to_remove_the_per_user_com_override_keeps_the_program() {
+        let mut b = machine();
+        install(&mut b, "0.2.0").unwrap();
+        let ops = b.ops;
+        let ours = crate::tsf::HKCU_COM_CLASS_KEY.to_lowercase();
+        b.state.hkcu.insert(
+            ours.clone(),
+            vec![(String::new(), RegValue::Str(r"D:\dev16\pime_tsf.dll".into()))],
+        );
+        // op 1 of the uninstall: the removal of the input method itself; op 2: the removal of the HKCU override
+        b.fail_at = Some(ops + 2);
+        let out = uninstall(&mut b, VscodeMode::Skip);
+        assert!(
+            out.warnings
+                .iter()
+                .any(|w| w.contains("the input method could not be removed from the system")),
+            "{:?}",
+            out.warnings
+        );
+        assert!(
+            b.state.files.contains_key(&k(DLL)),
+            "the program is kept, so the uninstall can be tried again"
+        );
+        assert!(
+            b.state.hkcu.contains_key(&ours),
+            "the override is still there to be removed on the retry"
+        );
+    }
+
+    // -------------------------------------------------------------------------------------------------
+    // Upgrade migration (lane): a file that no manifest lists (a user's settings file) and the per-user
+    // language profiles survive an upgrade; the same CLSID is registered again, so Windows keeps the
+    // entries of the input method.
+    // -------------------------------------------------------------------------------------------------
+
+    #[test]
+    fn ut_migration_an_upgrade_keeps_user_files_and_the_per_user_language_profiles() {
+        let mut b = old_install();
+        let settings = format!(r"{PREFIX}\my-settings.json");
+        b.put(&settings, b"user data");
+        let tip = "software\\microsoft\\ctf\\tip\\{43f95ed1-95b4-421d-8f5a-837128c2d854}";
+        b.state
+            .hkcu
+            .insert(tip.to_string(), vec![("LanguageProfile".to_string(), RegValue::Dword(0x0804))]);
+        let out = install(&mut b, "0.2.0").unwrap();
+        assert!(out.warnings.is_empty(), "{:?}", out.warnings);
+        assert_eq!(
+            b.file(&settings).unwrap(),
+            b"user data",
+            "a file that no manifest lists is never removed as stale"
+        );
+        assert_eq!(
+            b.state.hkcu.get(tip).map(Vec::len),
+            Some(1),
+            "the per-user language profiles survive"
+        );
+        assert!(
+            b.state.registered.contains(&k(DLL)),
+            "the same CLSID is registered again, so Windows keeps the entries"
         );
     }
 

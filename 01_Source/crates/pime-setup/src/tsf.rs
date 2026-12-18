@@ -18,6 +18,16 @@ pub const TIP_KEY: &str = r"Software\Microsoft\CTF\TIP\{43F95ED1-95B4-421D-8F5A-
 /// The COM class of our text service.
 pub const COM_CLASS_KEY: &str = r"Software\Classes\CLSID\{43F95ED1-95B4-421D-8F5A-837128C2D854}";
 
+/// The per-user COM override of our text service, relative to `HKEY_CURRENT_USER` (G11).
+///
+/// `regsvr32` writes the class under HKLM, but the setup of a developer build wrote it under HKCU on this
+/// machine, and that key takes **precedence** over the machine installation (REAL_MACHINE_CHECKLIST,
+/// 2026-11-23). The uninstall removes it together with the HKLM keys: with the files gone it would otherwise
+/// keep pointing at a deleted DLL for this user. The whole GUID key belongs to this product and to nothing
+/// else, so removing it also takes the `InProcServer32` sub-key it holds.
+pub const HKCU_COM_CLASS_KEY: &str =
+    r"Software\Classes\CLSID\{43F95ED1-95B4-421D-8F5A-837128C2D854}";
+
 /// The keys the uninstall removes: the input method itself (its language profiles and its categories) and its COM
 /// class.
 pub const KEYS: [&str; 2] = [TIP_KEY, COM_CLASS_KEY];
@@ -57,11 +67,15 @@ mod tests {
             expected.to_lowercase(),
             "the installer and the text service must use the same CLSID"
         );
-        for key in KEYS {
+        for key in KEYS.iter().chain([HKCU_COM_CLASS_KEY].iter()) {
             assert!(
                 key.to_lowercase().contains(&expected.to_lowercase()),
                 "{key} is not under the CLSID of the text service"
             );
         }
+        assert_eq!(
+            HKCU_COM_CLASS_KEY.to_lowercase(),
+            format!("software\\classes\\clsid\\{}", expected.to_lowercase())
+        );
     }
 }

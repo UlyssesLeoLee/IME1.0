@@ -16,6 +16,7 @@ pub mod backend;
 pub mod cli;
 pub mod detect;
 pub mod exec;
+pub mod log;
 pub mod paint;
 pub mod payload;
 pub mod plan;

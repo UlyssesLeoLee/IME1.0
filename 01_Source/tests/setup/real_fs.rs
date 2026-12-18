@@ -181,7 +181,16 @@ fn st_035_real_folder_install_upgrade_and_uninstall_with_spaces_and_non_ascii() 
 }
 
 fn setup(exe: &Path, args: &[&str]) -> (i32, String) {
-    let out = Command::new(exe).args(args).output().unwrap();
+    let out = Command::new(exe)
+        .args(args)
+        // The persistent log of the real exe goes to the temp folder of the test, never to the real
+        // %LOCALAPPDATA% of the machine the tests run on.
+        .env(
+            "PIME_SETUP_LOG_DIR",
+            exe.parent().unwrap_or_else(|| Path::new(".")),
+        )
+        .output()
+        .unwrap();
     let text = format!(
         "{}{}",
         String::from_utf8_lossy(&out.stdout),
@@ -418,6 +427,101 @@ fn st_035_the_product_folder_is_appended_to_the_place_that_was_chosen() {
     );
     assert_eq!(code, 0, "{text}");
     assert!(!prefix.exists(), "everything the installer created is gone");
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Lane B: downgrade guard (F2) and persistent log (G10) against the real exe.
+// ---------------------------------------------------------------------------------------------------------------------
+
+#[test]
+fn st_035_a_downgrade_into_a_newer_install_is_refused_by_the_real_exe() {
+    if is_elevated() {
+        eprintln!("skipped: do not run the installer tests from an elevated shell");
+        return;
+    }
+    let tmp = TempDir::new("downgrade");
+    let newer = installer_exe(&tmp.0, "0.3.0");
+    let prefix = tmp.0.join("IME1.0");
+    let prefix_arg = prefix.to_str().unwrap();
+    let flags = [
+        "--silent",
+        "--no-register",
+        "--no-arp",
+        "--no-vscode",
+        "--prefix",
+        prefix_arg,
+    ];
+    let (code, text) = setup(&newer, &flags);
+    assert_eq!(code, 0, "{text}");
+    assert_eq!(std::fs::read(prefix.join("pime-core.exe")).unwrap(), b"core-0.3.0");
+
+    // an older package against the same folder is refused before anything changes
+    let older = installer_exe(&tmp.0, "0.2.0");
+    let (code, text) = setup(&older, &flags);
+    assert_eq!(code, 1, "{text}");
+    assert!(text.contains("downgrade refused") && text.contains("0.3.0"), "{text}");
+    assert!(
+        text.contains("uninstall it first or install into the same folder"),
+        "{text}"
+    );
+    assert_eq!(
+        std::fs::read(prefix.join("pime-core.exe")).unwrap(),
+        b"core-0.3.0",
+        "the newer install is untouched"
+    );
+    assert_eq!(
+        std::fs::read(prefix.join("uninstall.exe")).unwrap(),
+        std::fs::read(&newer).unwrap(),
+        "even the uninstaller is still the one of the newer install"
+    );
+    // ... and the refusal is in the persistent log, with the outcome
+    let log = std::fs::read_to_string(tmp.0.join("setup.log")).unwrap();
+    assert!(
+        log.contains("FAILED:") && log.contains("downgrade refused"),
+        "{log}"
+    );
+}
+
+#[test]
+fn st_035_the_real_exe_writes_a_persistent_log_of_steps_and_outcomes() {
+    if is_elevated() {
+        eprintln!("skipped: do not run the installer tests from an elevated shell");
+        return;
+    }
+    let tmp = TempDir::new("log");
+    let exe = installer_exe(&tmp.0, "0.3.0");
+    let prefix = tmp.0.join("IME1.0");
+    let prefix_arg = prefix.to_str().unwrap();
+    let flags = [
+        "--silent",
+        "--no-register",
+        "--no-arp",
+        "--no-vscode",
+        "--prefix",
+        prefix_arg,
+    ];
+    let (code, text) = setup(&exe, &flags);
+    assert_eq!(code, 0, "{text}");
+    let (code, text) = setup(
+        &exe,
+        &[
+            "--uninstall",
+            "--silent",
+            "--no-vscode",
+            "--prefix",
+            prefix_arg,
+        ],
+    );
+    assert_eq!(code, 0, "{text}");
+    assert!(!prefix.exists());
+
+    let log = std::fs::read_to_string(tmp.0.join("setup.log")).unwrap();
+    assert!(
+        log.contains("[1/") && log.contains("create folder"),
+        "the steps are logged: {log}"
+    );
+    assert!(log.contains("DONE: IME1.0 0.3.0 installed"), "{log}");
+    assert!(log.contains("DONE: IME1.0 0.3.0 uninstalled"), "{log}");
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

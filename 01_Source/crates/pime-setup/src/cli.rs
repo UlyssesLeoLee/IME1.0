@@ -627,9 +627,49 @@ fn install_core(
         payload,
         self_exe: bytes,
     };
-    let outcome = exec::execute(plan, &inputs, &mut backend, report)
-        .map_err(|e| failure(EXIT_FAILED, e.to_string()))?;
-    Ok(finish_of(outcome, report))
+    // G10: every step and the outcome also go to the persistent log (%LOCALAPPDATA%\IME1.0\setup.log),
+    // so a failed setup stays diagnosable after the window is gone. Best effort: a log that cannot be
+    // written never fails the setup itself, and a dry run never opens it (it returns above).
+    let mut log = crate::log::SetupLog::open(&crate::log::default_dir(
+        real::is_elevated(),
+        std::env::var_os("LOCALAPPDATA").map(PathBuf::from),
+        std::env::var_os("PIME_SETUP_LOG_DIR").map(PathBuf::from),
+    ))
+    .ok();
+    if let Some(l) = log.as_mut() {
+        l.line(&format!(
+            "install {} {} into {}",
+            plan::PRODUCT,
+            plan.version,
+            plan.prefix.display()
+        ));
+    }
+    let mut teed = |s: &str| {
+        if let Some(l) = log.as_mut() {
+            l.line(s);
+        }
+        report(s);
+    };
+    let outcome = match exec::execute(plan, &inputs, &mut backend, &mut teed) {
+        Ok(outcome) => outcome,
+        Err(e) => {
+            let message = e.to_string();
+            if let Some(l) = log.as_mut() {
+                l.line(&format!("FAILED: {message}"));
+            }
+            return Err(failure(EXIT_FAILED, message));
+        }
+    };
+    let finish = finish_of(outcome, &mut teed);
+    if let Some(l) = log.as_mut() {
+        l.line(&format!(
+            "DONE: {} {} installed ({})",
+            plan::PRODUCT,
+            plan.version,
+            plan.prefix.display()
+        ));
+    }
+    Ok(finish)
 }
 
 fn finish_of(outcome: Outcome, rep: &mut dyn FnMut(&str)) -> Finish {
@@ -882,9 +922,47 @@ fn uninstall_core(
         payload: &empty,
         self_exe: &[],
     };
-    let outcome = exec::execute(plan, &inputs, &mut backend, report)
-        .map_err(|e| failure(EXIT_FAILED, e.to_string()))?;
-    Ok(finish_of(outcome, report))
+    // G10: as for the install, every step and the outcome go to the persistent log.
+    let mut log = crate::log::SetupLog::open(&crate::log::default_dir(
+        real::is_elevated(),
+        std::env::var_os("LOCALAPPDATA").map(PathBuf::from),
+        std::env::var_os("PIME_SETUP_LOG_DIR").map(PathBuf::from),
+    ))
+    .ok();
+    if let Some(l) = log.as_mut() {
+        l.line(&format!(
+            "uninstall {} {} from {}",
+            plan::PRODUCT,
+            plan.version,
+            plan.prefix.display()
+        ));
+    }
+    let mut teed = |s: &str| {
+        if let Some(l) = log.as_mut() {
+            l.line(s);
+        }
+        report(s);
+    };
+    let outcome = match exec::execute(plan, &inputs, &mut backend, &mut teed) {
+        Ok(outcome) => outcome,
+        Err(e) => {
+            let message = e.to_string();
+            if let Some(l) = log.as_mut() {
+                l.line(&format!("FAILED: {message}"));
+            }
+            return Err(failure(EXIT_FAILED, message));
+        }
+    };
+    let finish = finish_of(outcome, &mut teed);
+    if let Some(l) = log.as_mut() {
+        l.line(&format!(
+            "DONE: {} {} uninstalled ({})",
+            plan::PRODUCT,
+            plan.version,
+            plan.prefix.display()
+        ));
+    }
+    Ok(finish)
 }
 
 /// The uninstall that the window drives: the person confirms on the first page, the window shows every step and the
