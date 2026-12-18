@@ -1,8 +1,12 @@
 //! DD-01 section 3.1: Windows language profile table (UT-001). Pure data and validation; no Windows API.
 //!
-//! The CLSID and the three profile GUIDs are the TEMPORARY prototype values that already appear in
-//! `windows/tsf/PimeTsf.cpp` (see `windows/tsf/README.md`: "The prototype GUID values are temporary until
-//! product-release ID governance"). They must be replaced by frozen, build-manifest GUIDs before release.
+//! # FROZEN product identity (2026-12-18)
+//!
+//! The CLSID and the three profile GUIDs below are the **deployed product ids** of the v0.3.5 baseline. They are
+//! frozen: uninstall/upgrade match installed registrations by exactly these values, so they must NEVER change — a
+//! different id is a different product, not a new version. A GUID that is ever retired is retired forever and must
+//! never be reused for another purpose. Change any of these values only together with a governed migration plan.
+//! The cross-crate lock tests in `pime-tsf/src/register.rs` pin the same values on the registration side.
 
 use std::fmt;
 
@@ -64,25 +68,28 @@ impl fmt::Display for Guid {
     }
 }
 
-/// `PIME_CLSID` (one COM class shared by all three profiles).
+/// `PIME_CLSID` (the one COM class shared by all three profiles). FROZEN deployed product id, see the module docs.
 pub const PIME_CLSID: Guid = Guid::new(
     0x43f95ed1,
     0x95b4,
     0x421d,
     [0x8f, 0x5a, 0x83, 0x71, 0x28, 0xc2, 0xd8, 0x54],
 );
+/// zh-CN profile GUID. FROZEN deployed product id, see the module docs.
 pub const PROFILE_ZH: Guid = Guid::new(
     0x223fd919,
     0xf8cb,
     0x476c,
     [0xa8, 0x52, 0x35, 0x1e, 0x73, 0x81, 0xc8, 0x01],
 );
+/// en-US profile GUID. FROZEN deployed product id, see the module docs.
 pub const PROFILE_EN: Guid = Guid::new(
     0x68ed92de,
     0x77cf,
     0x43b1,
     [0xa7, 0xb2, 0xd3, 0xbe, 0x26, 0x86, 0xe2, 0xa0],
 );
+/// ja-JP profile GUID. FROZEN deployed product id, see the module docs.
 pub const PROFILE_JA: Guid = Guid::new(
     0x22e54b52,
     0x5082,
@@ -172,6 +179,29 @@ pub fn is_own_guid(g: &Guid) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// F1: the frozen values are the deployed ones, pinned byte-exact. These strings are the registry spellings the
+    /// installer and Windows use; changing a value here orphans every installed registration. A retired GUID must
+    /// never be reused, so the test also pins that the three profile GUIDs differ from the CLSID and from each other.
+    #[test]
+    fn f1_the_frozen_guids_are_the_deployed_values_pinned_exactly() {
+        assert_eq!(
+            PIME_CLSID.to_braced_string(),
+            "{43F95ED1-95B4-421D-8F5A-837128C2D854}"
+        );
+        assert_eq!(
+            PROFILE_ZH.to_braced_string(),
+            "{223FD919-F8CB-476C-A852-351E7381C801}"
+        );
+        assert_eq!(
+            PROFILE_EN.to_braced_string(),
+            "{68ED92DE-77CF-43B1-A7B2-D3BE2686E2A0}"
+        );
+        assert_eq!(
+            PROFILE_JA.to_braced_string(),
+            "{22E54B52-5082-42D3-9E41-1C2E0CE74DFB}"
+        );
+    }
 
     #[test]
     fn ut_001_three_profiles_with_expected_langids_one_clsid_distinct_guids() {

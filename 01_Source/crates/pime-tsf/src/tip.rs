@@ -1415,4 +1415,68 @@ mod tests {
         );
         assert_eq!(model.text, "fn main()", "the code is as it was typed");
     }
+
+    /// The candidate window behind the trait object delegates every call; the `BoxedUi` adds nothing of its own.
+    /// The default of the action queue is carried through: a fresh window has nothing waiting.
+    #[test]
+    fn the_boxed_candidate_window_delegates_show_hide_and_visibility() {
+        let mut boxed = BoxedUi(Box::new(crate::ui::RecordingUi::default()));
+        let view = CandidateView {
+            rows: vec![crate::ui::CandidateRow {
+                label: "1".to_string(),
+                text: "candidate".to_string(),
+                detail: "rule · valid".to_string(),
+            }],
+            selected_in_page: 0,
+            page: 0,
+            page_count: 1,
+        };
+        let anchor = Anchor {
+            x: 10,
+            y: 20,
+            line_height: 16,
+        };
+        assert!(boxed.show(&view, anchor), "a drawable list is visible");
+        assert!(boxed.is_visible());
+        assert_eq!(boxed.take_action(), None, "a fresh window has no action waiting");
+        boxed.hide();
+        assert!(!boxed.is_visible());
+        boxed.hide();
+        assert!(!boxed.is_visible(), "hide stays idempotent through the box");
+    }
+
+    /// The identity of a COM object is its `IUnknown` pointer: two interfaces of one object are the same object,
+    /// two objects never are. The glue uses this to recognise the active context and its own composition.
+    #[test]
+    fn the_identity_of_a_com_object_is_its_iunknown_pointer() {
+        let make = || {
+            let mut raw = std::ptr::null_mut();
+            // SAFETY: valid pointers to live locals; `create_instance` writes a live object into `raw`.
+            let hr = unsafe { create_instance(&ITfTextInputProcessorEx::IID, &mut raw) };
+            assert!(hr.is_ok() && !raw.is_null());
+            // SAFETY: `raw` is the one reference `create_instance` handed over.
+            unsafe { ITfTextInputProcessorEx::from_raw(raw) }
+        };
+        let tip = make();
+        let unk: IUnknown = tip.cast().expect("every object answers IUnknown");
+        assert!(
+            same_object(&tip, &unk),
+            "one object through two interfaces is the same object"
+        );
+        let other = make();
+        assert!(
+            !same_object(&tip, &other),
+            "two live objects are never the same object"
+        );
+    }
+
+    /// The guard contains a long run of sequential panics without leaking state or losing the fallback: every COM
+    /// entry point depends on this holding over the whole lifetime of the host process.
+    #[test]
+    fn the_guard_survives_a_long_run_of_sequential_panics() {
+        for _ in 0..1000 {
+            assert!(!guard(false, || panic!("host callback panicked (stress)")));
+        }
+        assert_eq!(guard(42, || 42), 42, "and still passes values through");
+    }
 }

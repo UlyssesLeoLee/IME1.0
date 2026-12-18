@@ -53,11 +53,17 @@ pub mod uielement;
 pub mod uielement_com;
 pub mod vertical;
 
-/// Prototype GUIDs (the same values as the C++ skeleton in `windows/tsf`); to be replaced by governed product ids.
+/// FROZEN product identity (2026-12-18). These GUIDs are the deployed product ids of the v0.3.5 baseline:
+/// once a release is out they must NEVER change — uninstall/upgrade match installed registrations by exactly these
+/// values. A different id is a different product, not a new version. They are pinned to the frozen constants of
+/// `pime_core::profiles` (see the cross-crate lock test in `register.rs`); change them only together with a governed
+/// migration plan.
 pub const CLSID_PIME: GUID = GUID::from_u128(0x43f95ed1_95b4_421d_8f5a_837128c2d854);
-/// Language profiles: zh-CN (0x0804), en-US (0x0409), ja-JP (0x0411).
+/// zh-CN language profile (0x0804). FROZEN, see above.
 pub const PROFILE_ZH: GUID = GUID::from_u128(0x223fd919_f8cb_476c_a852_351e7381c801);
+/// en-US language profile (0x0409). FROZEN, see above.
 pub const PROFILE_EN: GUID = GUID::from_u128(0x68ed92de_77cf_43b1_a7b2_d3be2686e2a0);
+/// ja-JP language profile (0x0411). FROZEN, see above.
 pub const PROFILE_JA: GUID = GUID::from_u128(0x22e54b52_5082_42d3_9e41_1c2e0ce74dfb);
 
 /// The COM objects this DLL currently owns (the text service object).
@@ -230,11 +236,25 @@ mod tests {
     use windows::Win32::Foundation::S_OK;
     use windows::Win32::UI::TextServices::ITfTextInputProcessorEx;
 
+    /// F1: the frozen COM identities are the deployed values, pinned byte-exact as registry spellings. Changing one
+    /// of them orphans every installed registration of the v0.3.5 baseline.
     #[test]
-    fn the_clsid_matches_the_documented_prototype_value() {
+    fn the_frozen_guids_are_the_deployed_values_pinned_exactly() {
         assert_eq!(
             format!("{:?}", CLSID_PIME).to_lowercase(),
             "43f95ed1-95b4-421d-8f5a-837128c2d854"
+        );
+        assert_eq!(
+            format!("{:?}", PROFILE_ZH).to_lowercase(),
+            "223fd919-f8cb-476c-a852-351e7381c801"
+        );
+        assert_eq!(
+            format!("{:?}", PROFILE_EN).to_lowercase(),
+            "68ed92de-77cf-43b1-a7b2-d3be2686e2a0"
+        );
+        assert_eq!(
+            format!("{:?}", PROFILE_JA).to_lowercase(),
+            "22e54b52-5082-42d3-9e41-1c2e0ce74dfb"
         );
     }
 
