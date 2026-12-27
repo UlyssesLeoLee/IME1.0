@@ -1234,8 +1234,12 @@ fn it_multi_agent_concurrent_core_sessions_over_one_pipe() {
     let ok = |r: &Json| r.get("ok").and_then(Json::as_bool) == Some(true);
 
     // One agent = one session + one snapshot, opened up front over a single connection.
-    let mut setup = connect(&name, &creds("bridge", &["snapshot"]), &ClientConfig::default())
-        .expect("setup connect");
+    let mut setup = connect(
+        &name,
+        &creds("bridge", &["snapshot"]),
+        &ClientConfig::default(),
+    )
+    .expect("setup connect");
     let mut sessions = Vec::new();
     let mut snaps = Vec::new();
     for i in 0..AGENTS {
@@ -1383,5 +1387,7 @@ fn it_multi_agent_concurrent_core_sessions_over_one_pipe() {
         thread::sleep(Duration::from_millis(10));
     }
     assert!(join.is_finished(), "serve did not stop within 5 s");
-    join.join().expect("serve thread").expect("serve ends cleanly");
+    join.join()
+        .expect("serve thread")
+        .expect("serve ends cleanly");
 }

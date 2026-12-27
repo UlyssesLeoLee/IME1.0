@@ -20,6 +20,10 @@ name = "benchmark"
 path = "../../tests/rust/benchmark.rs"
 
 [[test]]
+name = "candidate_quality"
+path = "../../tests/rust/candidate_quality.rs"
+
+[[test]]
 name = "parity"
 path = "../../tests/rust/parity.rs"
 

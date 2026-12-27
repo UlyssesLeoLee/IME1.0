@@ -16,7 +16,8 @@ Inputs (downloaded separately, not committed):
 - Unihan.zip from https://www.unicode.org/Public/zipped/latest/Unihan.zip
   Extract Unihan_Readings.txt to data/Unihan_Readings.txt
 - wordnet-db from https://github.com/moos/wordnet-db
-  Extract dict/index.{noun,verb,adj,adv} and LICENSE to data/wordnet-db/
+  Extract dict/index.{noun,verb,adj,adv,sense} and LICENSE to data/wordnet-db/
+  (index.sense carries the tag counts, which give the order of the words)
 
 Outputs written to crates/pime-core/src/cjk/ (relative to repo root).
 """
@@ -77,6 +78,24 @@ FUNCTION_WORDS = [
     "got", "group", "often", "run"
 ]
 
+# WordNet holds nouns, verbs, adjectives and adverbs only: the prepositions, conjunctions, pronouns, determiners and
+# auxiliaries have to be written down (closed classes of the language, self-curated).
+CLOSED_CLASS_WORDS = [
+    # prepositions
+    "across", "against", "along", "among", "amongst", "around", "behind", "beneath", "beside", "besides", "beyond",
+    "concerning", "despite", "during", "except", "inside", "onto", "outside", "per", "regarding", "since",
+    "throughout", "till", "toward", "towards", "underneath", "unlike", "until", "upon", "via", "within", "without",
+    # conjunctions
+    "although", "nor", "once", "than", "though", "unless", "whenever", "whereas", "wherever", "whether", "yet",
+    # pronouns and determiners
+    "anybody", "anyone", "anything", "either", "everybody", "everyone", "everything", "he", "hers", "herself",
+    "himself", "his", "i", "itself", "mine", "myself", "neither", "nobody", "nothing", "ours", "ourselves",
+    "several", "somebody", "someone", "theirs", "themselves", "they", "those", "whatever", "whichever", "whoever",
+    "whom", "whose", "you", "yours", "yourself", "yourselves",
+    # auxiliaries
+    "am", "are", "been", "being", "cannot", "does", "doing", "having", "ought", "shall",
+]
+
 PROGRAMMING_WORDS = [
     "computer", "software", "code", "function", "variable", "class", "object",
     "method", "string", "integer", "boolean", "array", "list", "dict", "map",
@@ -93,6 +112,37 @@ PROGRAMMING_WORDS = [
 ]
 
 # ──────────────────────────────────────────────────────────────────────
+# kMandarin gives one reading per character. These characters are common under a second reading as well, and that
+# is the reading the user types (self-maintained, standard readings).
+EXTRA_READINGS = {
+    'di': '地', 'shi': '似', 'shui': '谁', 'zai': '仔', 'tuo': '拓', 'ke': '咳',
+    'chui': '椎', 'bei': '陂', 'ga': '伽', 'fan': '蕃',
+    # its readings are ń and ńg, which are no syllable of the table: the user types `en`
+    'en': '嗯',
+}
+# The order of the characters is global; under these syllables another character is the common one.
+FIRST_CHARACTER = {'de': '的', 'en': '嗯'}
+
+def apply_reading_fixes(syl):
+    """Add the second readings, in place (`syl`: syllable -> set of characters)."""
+    for s, chars in EXTRA_READINGS.items():
+        syl.setdefault(s, set()).update(chars)
+
+def write_syllables(syl, old_order, out_path: Path):
+    rank = {c: i for i, c in enumerate(old_order)}
+    all_chars = set().union(*syl.values())
+
+    def order_chars(s):
+        first = FIRST_CHARACTER.get(s)
+        return sorted(syl[s], key=lambda c: (c != first, rank.get(c, len(rank)), c))
+
+    global_order = [c for c in old_order if c in all_chars] + sorted(all_chars - set(old_order))
+    lines = [f"{s}:{''.join(order_chars(s))}" for s in sorted(syl)]
+    lines.append(f"chars:{''.join(global_order)}")
+    with open(out_path, 'w', encoding='utf-8', newline='\n') as f:
+        f.write('\n'.join(lines) + '\n')
+    return global_order
+
 # Pinyin syllables from Unihan
 def gen_pinyin_syllables(readings_path: Path, old_path: Path, out_path: Path):
     syl = {}
@@ -110,36 +160,18 @@ def gen_pinyin_syllables(readings_path: Path, old_path: Path, out_path: Path):
                 continue
             syl.setdefault(s, set()).add(ch)
 
-    old_order, old_syl = [], {}
+    old_order = []
     with open(old_path, encoding='utf-8') as f:
         for line in f:
-            line = line.rstrip('\n')
-            if ':' not in line:
-                continue
-            k, v = line.split(':', 1)
-            if k == 'chars':
-                old_order = list(v)
-            else:
-                old_syl[k] = list(v)
+            if line.startswith('chars:'):
+                old_order = list(line.rstrip('\n').split(':', 1)[1])
 
-    rank = {c: i for i, c in enumerate(old_order)}
-
-    def order_chars(chars):
-        known = sorted((c for c in chars if c in rank), key=lambda c: rank[c])
-        new = sorted(c for c in chars if c not in rank)
-        return known + new
-
-    all_chars = set().union(*syl.values())
-    global_order = [c for c in old_order if c in all_chars] + sorted(all_chars - set(old_order))
-
-    lines = [f"{s}:{''.join(order_chars(syl[s]))}" for s in sorted(syl)]
-    lines.append(f"chars:{''.join(global_order)}")
-    with open(out_path, 'w', encoding='utf-8', newline='\n') as f:
-        f.write('\n'.join(lines) + '\n')
+    apply_reading_fixes(syl)
+    global_order = write_syllables(syl, old_order, out_path)
 
     assert '你' in syl.get('ni', set()), 'ni must contain 你'
     assert '中' in syl.get('zhong', set()), 'zhong must contain 中'
-    print(f"pinyin-syllables: {len(syl)} syllables, {len(all_chars)} chars, 中 rank={global_order.index('中')}")
+    print(f"pinyin-syllables: {len(syl)} syllables, {len(global_order)} chars, 中 rank={global_order.index('中')}")
 
 # ──────────────────────────────────────────────────────────────────────
 # English words from WordNet + curated
@@ -156,7 +188,21 @@ def extract_lemmas(path: Path):
                 lemmas.add(lemma)
     return lemmas
 
+def sense_counts(path: Path):
+    """How often every word was tagged in the WordNet concordances (the last field of index.sense), all senses."""
+    counts = {}
+    with open(path, encoding='utf-8') as f:
+        for line in f:
+            fields = line.split()
+            if len(fields) != 4:
+                continue
+            lemma = fields[0].split('%', 1)[0].lower()
+            counts[lemma] = counts.get(lemma, 0) + int(fields[3])
+    return counts
+
 def gen_english(words_dir: Path, out_path: Path):
+    # without the counts the list would be alphabetical, and the common words would fall out of the window
+    counts = sense_counts(words_dir / "index.sense")
     all_lemmas = set()
     for pos in ('noun', 'verb', 'adj', 'adv'):
         idx = words_dir / f"index.{pos}"
@@ -171,11 +217,11 @@ def gen_english(words_dir: Path, out_path: Path):
         if w not in seen:
             lines.append(w)
             seen.add(w)
-    for w in PROGRAMMING_WORDS:
+    for w in PROGRAMMING_WORDS + CLOSED_CLASS_WORDS:
         if w not in seen:
             lines.append(w)
             seen.add(w)
-    for w in sorted(all_lemmas):
+    for w in sorted(all_lemmas, key=lambda w: (-counts.get(w, 0), w)):
         if w not in seen:
             lines.append(w)
             seen.add(w)

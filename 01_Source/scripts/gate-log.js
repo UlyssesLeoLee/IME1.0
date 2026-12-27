@@ -16,6 +16,7 @@
 //   node scripts/gate-log.js --no-clean   # do not clean the build cache first
 const {spawn, spawnSync} = require('node:child_process');
 const path = require('node:path');
+const {gateTargetDir} = require('./gate-env.js');
 
 const root = path.resolve(__dirname, '..', '..');
 const src = path.join(root, '01_Source');
@@ -30,7 +31,7 @@ for (let i = 0; i < argv.length; i++) {
   else pass.push(a);
 }
 
-const env = process.env;
+const env = {...process.env, CARGO_TARGET_DIR: gateTargetDir()}; // the directory tests/run-all.js uses
 const say = text => console.log(text);
 
 // ---- the cache the red-green step poisons -------------------------------------------------------------------

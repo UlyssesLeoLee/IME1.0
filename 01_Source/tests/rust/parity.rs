@@ -163,7 +163,14 @@ fn parity_predict_cases() {
             .after(s(c, "after"))
             .limit(limit);
         o.dialect = dialect_of(c);
-        let got = engine().predict(&o).expect("predict");
+        let mut got = engine().predict(&o).expect("predict");
+        // The English words (`<profile>.dict.<n>`) are the last resort of the Rust core; the JavaScript engine has no
+        // dictionary, so they are not a part of the parity. They may only stand alone: next to a candidate of the
+        // code they would be a real difference, and they are kept in the comparison then.
+        let dictionary = format!("{}.dict.", s(c, "profile"));
+        if got.iter().all(|g| g.id.starts_with(&dictionary)) {
+            got.clear();
+        }
         let want = c
             .get("expect")
             .and_then(Json::as_array)

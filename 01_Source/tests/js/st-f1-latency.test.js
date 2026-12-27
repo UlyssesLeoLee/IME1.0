@@ -30,7 +30,7 @@ const withStamps = h => {
     const panel = original(type, title);
     const post = panel.webview.postMessage;
     panel.webview.postMessage = message => {
-      posts.push({at: Date.now(), tab: message && message.tabs ? message.tabs.annotate : null});
+      posts.push({at: performance.now(), tab: message && message.tabs ? message.tabs.annotate : null});
       return post.call(panel.webview, message);
     };
     return panel;
@@ -50,7 +50,7 @@ const firstCandidate = posts => {
 
 // the provider of the controlled condition: it answers after `delayMs`; with `abort` it gives up when the request
 // is cancelled (the abort signal of the request reaches the fetch), with `status` it answers with an HTTP error
-const provider = (delayMs, {abort = false, status = 0} = {}) => async call => {
+const provider = (delayMs, {abort = false, status = 0, answered = []} = {}) => async call => {
   if (abort) {
     await new Promise((resolve, reject) => {
       const timer = setTimeout(resolve, delayMs);
@@ -63,6 +63,7 @@ const provider = (delayMs, {abort = false, status = 0} = {}) => async call => {
   } else {
     await new Promise(resolve => setTimeout(resolve, delayMs));
   }
+  answered.push(performance.now());
   if (status) return httpError(status);
   return okJson(responsesBody(JSON.stringify(replyOf([1, 'Explains it.']))));
 };
@@ -83,12 +84,16 @@ async function oneRequest(delayMs, options = {}) {
 test('ST-040 the F1 path under a controlled provider: the P95 of the time to the first candidate is inside the budget, and the progress is visible', async () => {
   const measured = [];
   for (const delay of DELAYS) {
-    const {posts} = await oneRequest(delay);
+    const answered = [];
+    const {posts} = await oneRequest(delay, {answered});
     const {loading, ready, ms} = firstCandidate(posts);
     assert.ok(loading, 'the tab never showed that it was working');
     assert.ok(ready, 'no candidate arrived');
-    assert.ok(ms >= delay, `the first candidate arrived after ${ms} ms although the provider needed ${delay} ms`);
-    measured.push(ms);
+    // Compared with the moment the provider answered, not with the nominal delay: the overhead of the panel can be
+    // 0 ms, and then a timer or a wall clock that is one millisecond off would fail a correct run.
+    assert.equal(answered.length, 1, 'one request asks the provider once');
+    assert.ok(ready.at >= answered[0], `the first candidate (${ready.at}) was shown before the provider answered (${answered[0]})`);
+    measured.push(Math.round(ms));
   }
   const p95 = percentile(measured, 0.95);
   const injected = percentile(DELAYS, 0.95);

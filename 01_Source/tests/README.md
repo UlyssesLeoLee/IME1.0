@@ -24,6 +24,12 @@ Unit tests that need private access stay inside the Rust modules (`#[cfg(test)]`
 
 ## Running
 
+The gate builds in a directory of its own (`PIME_TARGET_DIR`; by default next to `CARGO_TARGET_DIR`, with `-pime-gate`
+appended) and does not start when the build directory has less than 8 GB free or the temporary folder less than 1 GB.
+On Windows set `RUSTUP_TOOLCHAIN=stable-x86_64-pc-windows-gnu` for the TSF steps (the DLL is a GNU build); the crates with
+the bundled SQLite then use the MSVC toolchain by themselves when there is no gcc.
+Exit code 2 means that it was not started; the evidence of the last round is kept then.
+
 ```powershell
 node tests/run-all.js                    # fast set, no GUI: syntax, fixtures, golden, Rust, JS (+ engine differential tests), smoke, TSF DLL build + PE check
 node tests/run-all.js --all              # + UAT with the JavaScript engine and UAT with the Rust engine (about 8 minutes)

@@ -25,6 +25,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const {runCargoSuite} = require('../scripts/cargo-suite.js');
+const {gateTargetDir, spaceProblems, wasInterrupted, cCompilerEnv} = require('../scripts/gate-env.js');
 
 const tests = __dirname, src = path.resolve(tests, '..'), root = path.resolve(src, '..');
 const verification = path.join(root, '02_Verification');
@@ -42,11 +43,21 @@ const fast = !args.some(a => /^--(syntax|fixtures|golden|js|rust|smoke|tsf|tsf-l
 const FAST = ['syntax', 'fixtures', 'golden', 'rust', 'js', 'smoke', 'tsf', 'agent', 'tase', 'tray', 'bench', 'mutation', 'setup', 'installer'];
 const want = k => all || (fast && FAST.includes(k)) || has(`--${k}`);
 const onlyUat = (() => { const i = args.indexOf('--only-uat'); return i >= 0 ? args[i + 1] : null; })();
-const targetDir = process.env.CARGO_TARGET_DIR || path.join(os.tmpdir(), 'pime-cargo-target');
+const targetDir = gateTargetDir();
+process.env.CARGO_TARGET_DIR = targetDir; // every script a step starts has to look for the binaries in the same place
 const coreExe = process.env.PIME_CORE_EXE || path.join(targetDir, 'debug', 'pime-core.exe');
 const isWin = process.platform === 'win32';
 const npx = isWin ? 'npx.cmd' : 'npx';
 const results = [];
+
+// Before the evidence log is opened (that empties it): a round that cannot build must not replace the last evidence.
+if (['rust', 'smoke', 'tsf', 'tsf-live', 'ime-live', 'tsf-ui', 'agent', 'tase', 'worker', 'tray', 'bench', 'ipc', 'mutation', 'setup', 'uat-rust'].some(want)) {
+  const problems = spaceProblems(targetDir);
+  if (problems.length) {
+    for (const p of problems) console.error(`the gate was not started: ${p}`);
+    process.exit(2);
+  }
+}
 
 // The gate writes its own evidence log, while it runs.
 //
@@ -162,6 +173,7 @@ if (want('rust')) {
     }
     // A test binary that could not be started at all is the machine, not the code: the step says so.
     if (last && last.status === -1) return {ok: false, note: `the scanner of the machine blocked a test binary (${last.note || 'the binary could not be started'})`};
+    if (last && wasInterrupted(last.status, last.out)) return {ok: false, note: 'INTERRUPTED: the build was ended from outside (exit 143), run the gate again'};
     return {ok: false, note: 'cargo test failed'};
   });
 } else if ((want('smoke') || want('uat-rust')) && !fs.existsSync(coreExe)) {
@@ -204,6 +216,7 @@ const cargoRetry = (crate, cargoArgs, extraEnv = {}, evidenceName = '') => {
     if (attempt < 3) sleepSync(OUT_OF_MEMORY.test(r.out || '') || SPAWN_REFUSED.test(r.out || '') ? RETRY_PAUSE_MEMORY_MS : RETRY_PAUSE_MS);
   }
   if (last && last.status === -1) return {ok: false, note: `the scanner of the machine blocked a test binary in crates/${crate} (${last.note || 'the binary could not be started'})`};
+  if (last && wasInterrupted(last.status, last.out)) return {ok: false, note: `INTERRUPTED: the build of crates/${crate} was ended from outside (exit 143), run the gate again`};
   return {ok: false, note: `cargo ${cargoArgs[0]} failed in crates/${crate}`};
 };
 if (want('tsf')) {
@@ -278,7 +291,7 @@ if (want('tase')) {
     for (const crate of TASE_CRATES) {
       const dir = path.join(src, 'crates', crate);
       if (!fs.existsSync(dir)) continue;
-      const r = cargoRetry(crate, ['test'], {CARGO_TARGET_DIR: path.join(targetDir, crate)});
+      const r = cargoRetry(crate, ['test'], {CARGO_TARGET_DIR: path.join(targetDir, crate), ...cCompilerEnv()});
       if (!r.ok) return r;
       tests += Number((r.note.match(/(\d+) tests/) || [0, 0])[1]);
       done++;
@@ -293,7 +306,7 @@ if (want('tase')) {
     sh(process.execPath, [path.join(src, 'scripts', 'validate-tase-catalog.js')]));
 }
 if (want('agent')) {
-  step('AI agent front-ends (crates/pime-agent): cargo test (the MCP server, the CLI and the local server)', () => cargoRetry('pime-agent', ['test']));
+  step('AI agent front-ends (crates/pime-agent): cargo test (the MCP server, the CLI and the local server)', () => cargoRetry('pime-agent', ['test'], cCompilerEnv()));
 }
 if (want('worker')) {
   step('AI worker (crates/pime-ai-worker): cargo test', () => cargoRetry('pime-ai-worker', ['test']));

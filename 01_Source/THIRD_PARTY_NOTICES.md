@@ -16,7 +16,9 @@ modification, and redistribution provided the copyright notice and license are i
 **Generation**: `scripts/gen-dictionaries.py` — extracts `kMandarin` readings, strips tone
 diacritics, writes `ü` as `v`, orders characters within each syllable by the historical
 frequency order (factual, not copyrightable), appends new characters in codepoint order.
-The global `chars:` frequency line preserves the prior factual frequency order.
+The global `chars:` frequency line preserves the prior factual frequency order. A short self-maintained
+table in the script adds the second reading of common characters (地 under `di`, 谁 under `shui`), because
+`kMandarin` is read as one reading per character.
 
 **Attribution**: "This product includes data from the Unicode Unihan Database,
 copyright © Unicode, Inc. All rights reserved. Licensed under the Unicode License."
@@ -24,12 +26,12 @@ copyright © Unicode, Inc. All rights reserved. Licensed under the Unicode Licen
 ---
 
 ## 2. `english-words.txt`
-**Source A (function words + programming vocabulary)**: Self-curated list of ~320 common
-English function words and programming/technical terms. These are factual/common-knowledge
+**Source A (function words + programming vocabulary)**: Self-curated list of ~390 common
+English function words (with the closed classes WordNet does not hold: prepositions, conjunctions, pronouns) and programming/technical terms. These are factual/common-knowledge
 terms; no third-party rights apply.
 
 **Source B (content words)**: WordNet 3.1 lemmas — Princeton University WordNet database
-(index.noun, index.verb, index.adj, index.adv).
+(index.noun, index.verb, index.adj, index.adv; the order comes from the tag counts in index.sense).
 https://wordnet.princeton.edu/
 
 **License**: WordNet Release 3.0 License (included in `wordnet-db/LICENSE`).
@@ -37,7 +39,7 @@ Permission granted for "any purpose and without fee or royalty" provided the cop
 and disclaimer appear on all copies. Copyright © 2006 by Princeton University. All rights reserved.
 
 **Generation**: `scripts/gen-dictionaries.py` — combines Source A (first) with single-word
-lemmas from Source B (alphabetical, deduplicated). Multi-word lemmas (with underscores)
+lemmas from Source B (deduplicated; the most often tagged first, then alphabetical). Multi-word lemmas (with underscores)
 are excluded. `computer` and core programming terms are promoted to Source A to satisfy
 candidate-window prefix tests (MAX_CANDIDATES=24).
 
@@ -87,6 +89,6 @@ python scripts/gen-dictionaries.py
 
 Inputs required (not shipped, downloaded at generation time):
 - `Unihan.zip` from https://www.unicode.org/Public/zipped/latest/Unihan.zip
-- `wordnet-db` from https://github.com/moos/wordnet-db (or WordNet 3.1 database files)
+- `wordnet-db` from https://github.com/moos/wordnet-db (npm `wordnet-db@3.1.14`, or WordNet 3.1 database files)
 
 The script is deterministic and versioned in this repository.
