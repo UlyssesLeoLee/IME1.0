@@ -1,12 +1,12 @@
 // VERSIONINFO resource for pime_tsf.dll, compiled by the Windows SDK rc.exe via build.rs (best-effort:
 // the build succeeds without it — see build.rs).
 //
-// Version source of truth: the crate version in Cargo.toml (0.3.5). Language: en-US (0x0409, Unicode 1200).
+// Version source of truth: the crate version in Cargo.toml (0.4.0). Language: en-US (0x0409, Unicode 1200).
 #include <winver.h>
 
 VS_VERSION_INFO VERSIONINFO
-FILEVERSION 0,3,5,0
-PRODUCTVERSION 0,3,5,0
+FILEVERSION 0,4,0,0
+PRODUCTVERSION 0,4,0,0
 FILEFLAGSMASK 0x3fL
 FILEFLAGS 0x0L
 FILEOS VOS_NT_WINDOWS32
@@ -19,12 +19,12 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "IME1.0"
             VALUE "FileDescription", "IME1.0 text service (TSF text input processor)"
-            VALUE "FileVersion", "0.3.5"
+            VALUE "FileVersion", "0.4.0"
             VALUE "InternalName", "pime_tsf"
             VALUE "LegalCopyright", "AGPL-3.0-only"
             VALUE "OriginalFilename", "pime_tsf.dll"
             VALUE "ProductName", "IME1.0"
-            VALUE "ProductVersion", "0.3.5"
+            VALUE "ProductVersion", "0.4.0"
         END
     END
     BLOCK "VarFileInfo"

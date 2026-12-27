@@ -4,11 +4,11 @@ version = 4
 
 [[package]]
 name = "pime-core"
-version = "0.3.5"
+version = "0.4.0"
 
 [[package]]
 name = "pime-setup"
-version = "0.3.5"
+version = "0.4.0"
 dependencies = [
  "pime-core",
  "windows",
