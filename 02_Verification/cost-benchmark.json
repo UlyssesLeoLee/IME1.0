@@ -1,6 +1,6 @@
 {
   "schema_version": "tase.cost-benchmark.v1",
-  "measured_at": "2026-12-27T08:42:02.458Z",
+  "measured_at": "2026-12-27T23:45:50.322Z",
   "machine": "ULYSSESPC",
   "budget": {
     "rule": "the local candidate path stays inside its budget (DD-IME 20.2)",
@@ -10,10 +10,10 @@
   "latency": {
     "samples": 1200,
     "candidates_seen": 9800,
-    "p50_us": 1.1,
-    "p95_us": 134.1,
-    "max_us": 549.3,
-    "p95_ns": 134100,
+    "p50_us": 0.5,
+    "p95_us": 70,
+    "max_us": 101.9,
+    "p95_ns": 70000,
     "budget_us": 50000,
     "within_budget": true
   },

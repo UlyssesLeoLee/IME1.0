@@ -53,11 +53,23 @@ fn check(suite: &str, candidates: fn(&str) -> Vec<String>, baseline: (usize, usi
     );
 }
 
-// The baselines are the values of the dictionaries of commit af83cea (before the replacement of the word lists).
+// The baselines of the Chinese and the Japanese are the values of the dictionaries of commit af83cea (before the
+// replacement of the word lists). Those of the English are the values since the inflected forms and the words of
+// software work were added (Q3.6); af83cea had (185, 314) in "en", (37, 96) in "en-forms" and (14, 35) in "en-tech".
 
 #[test]
 fn english_words() {
-    check("en", english_candidates, (373, 185, 314));
+    check("en", english_candidates, (373, 215, 342));
+}
+
+#[test]
+fn english_inflected_forms() {
+    check("en-forms", english_candidates, (123, 45, 121));
+}
+
+#[test]
+fn english_words_of_software_work() {
+    check("en-tech", english_candidates, (90, 35, 79));
 }
 
 #[test]

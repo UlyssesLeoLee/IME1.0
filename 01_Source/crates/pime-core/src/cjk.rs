@@ -419,6 +419,21 @@ pub fn japanese_candidates(prefix: &str) -> Vec<String> {
     out
 }
 
+/// The word in the case the user types: the typed letters stay as they are (`Serv` gives `Server`), and a word that is
+/// typed in capitals goes on in capitals (`HTT` gives `HTTP`). One capital alone is the start of a sentence.
+fn in_typed_case(word: &str, typed: &str) -> String {
+    let letters: String = typed.chars().filter(|ch| ch.is_alphabetic()).collect();
+    let capitals = letters.chars().count() > 1 && letters.chars().all(char::is_uppercase);
+    let mut typed_letters = letters.chars();
+    word.chars()
+        .map(|ch| match typed_letters.next() {
+            Some(as_typed) if as_typed.to_lowercase().eq(ch.to_lowercase()) => as_typed,
+            _ if capitals => ch.to_ascii_uppercase(),
+            _ => ch,
+        })
+        .collect()
+}
+
 /// The candidates of the English word that was typed.
 pub fn english_candidates(prefix: &str) -> Vec<String> {
     let typed = normalise(prefix);
@@ -429,7 +444,7 @@ pub fn english_candidates(prefix: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     let mut seen: HashSet<String> = HashSet::new();
     for word in dict.english.iter().filter(|word| word.starts_with(&typed)) {
-        push(&mut out, &mut seen, word.clone());
+        push(&mut out, &mut seen, in_typed_case(word, prefix));
         if out.len() >= MAX_CANDIDATES {
             break;
         }
@@ -556,6 +571,23 @@ mod tests {
             candidates.iter().all(|word| word.starts_with("comp")),
             "every candidate starts with what was typed"
         );
+    }
+
+    #[test]
+    fn the_english_words_keep_the_case_that_was_typed() {
+        let has = |typed: &str, word: &str| {
+            let candidates = english_candidates(typed);
+            assert!(candidates.iter().any(|c| c == word), "{typed}: {candidates:?}");
+            assert!(
+                candidates.iter().all(|c| c.starts_with(typed)),
+                "what was typed is never rewritten: {candidates:?}"
+            );
+        };
+        has("serv", "server");
+        has("Serv", "Server");
+        has("SERV", "SERVER");
+        has("S", "So");
+        has("jSo", "jSon");
     }
 
     #[test]

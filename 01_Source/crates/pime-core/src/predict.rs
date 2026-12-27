@@ -418,7 +418,7 @@ impl Engine {
         // The English words are the third dictionary of the input method: they are offered when the code has
         // nothing to say, so that a word of a comment can still be finished without another input method.
         if list.is_empty() && profile == crate::cjk::PROFILE_CODE {
-            list = dictionary_candidates(crate::cjk::english_candidates(&key), profile);
+            list = dictionary_candidates(crate::cjk::english_candidates(js_trim(&opts.prefix)), profile);
         }
         Ok(list)
     }
@@ -481,6 +481,19 @@ mod tests {
         assert_eq!(ids("rust", "f")[0], "rust.main#0");
         assert!(ids("rust", "").is_empty());
         assert!(ids("unknown", "fn").is_empty());
+    }
+
+    #[test]
+    fn the_english_words_reach_the_window_in_the_case_that_was_typed() {
+        for (typed, word) in [("Passw", "Password"), ("PASSW", "PASSWORD"), ("messag", "messages")] {
+            let out = engine()
+                .predict(&PredictOptions::new(crate::cjk::PROFILE_CODE, typed))
+                .unwrap();
+            assert!(
+                out.iter().any(|c| c.text.as_deref() == Some(word)),
+                "{typed}: {out:?}"
+            );
+        }
     }
 
     /// A candidate that does not validate is not offered.

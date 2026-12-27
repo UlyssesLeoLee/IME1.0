@@ -30,6 +30,9 @@ copyright © Unicode, Inc. All rights reserved. Licensed under the Unicode Licen
 English function words (with the closed classes WordNet does not hold: prepositions, conjunctions, pronouns) and programming/technical terms. These are factual/common-knowledge
 terms; no third-party rights apply.
 
+The words of software work and the tables of irregular forms are self-written as well. The inflected forms ("messages",
+"created") are built from the WordNet base forms by spelling rules in `scripts/gen-dictionaries.py`; no other word list is used.
+
 **Source B (content words)**: WordNet 3.1 lemmas — Princeton University WordNet database
 (index.noun, index.verb, index.adj, index.adv; the order comes from the tag counts in index.sense).
 https://wordnet.princeton.edu/
