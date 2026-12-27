@@ -11,6 +11,8 @@ jobs:
     defaults:
       run:
         working-directory: 01_Source
+        # bash stops at the first command that fails; PowerShell, the default here, only looks at the last one
+        shell: bash
     env:
       CARGO_INCREMENTAL: 0
       CARGO_TERM_COLOR: always

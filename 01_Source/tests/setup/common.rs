@@ -9,9 +9,20 @@ use std::path::{Path, PathBuf};
 
 pub struct TempDir(pub PathBuf);
 
+/// The temp directory by its long name. TEMP may hold an 8.3 name (`C:\Users\RUNNER~1\...` on GitHub's machines), and
+/// the installer refuses such a name as an install folder on purpose.
+fn long_temp_dir() -> PathBuf {
+    let long = std::fs::canonicalize(std::env::temp_dir()).unwrap();
+    // canonicalize answers in the \\?\ form, which the installer refuses as well
+    match long.to_str().and_then(|p| p.strip_prefix(r"\\?\")) {
+        Some(plain) if !plain.starts_with("UNC") => PathBuf::from(plain),
+        _ => long,
+    }
+}
+
 impl TempDir {
     pub fn new(name: &str) -> TempDir {
-        let dir = std::env::temp_dir().join(format!("pime-setup-it-{}-{name}", std::process::id()));
+        let dir = long_temp_dir().join(format!("pime-setup-it-{}-{name}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         TempDir(dir)
@@ -21,7 +32,7 @@ impl TempDir {
 impl Drop for TempDir {
     fn drop(&mut self) {
         // only ever a folder this test created below the temp directory
-        if self.0.starts_with(std::env::temp_dir()) {
+        if self.0.starts_with(long_temp_dir()) {
             let _ = std::fs::remove_dir_all(&self.0);
         }
     }

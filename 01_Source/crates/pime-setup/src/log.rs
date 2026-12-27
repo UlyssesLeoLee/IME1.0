@@ -34,10 +34,10 @@ impl SetupLog {
     pub fn open(dir: &Path) -> std::io::Result<SetupLog> {
         std::fs::create_dir_all(dir)?;
         let path = dir.join(SETUP_LOG_NAME);
-        if let Ok(meta) = std::fs::metadata(&path) {
-            if meta.len() > MAX_LOG_BYTES {
-                let _ = std::fs::rename(&path, dir.join("setup.log.1"));
-            }
+        if let Ok(meta) = std::fs::metadata(&path)
+            && meta.len() > MAX_LOG_BYTES
+        {
+            let _ = std::fs::rename(&path, dir.join("setup.log.1"));
         }
         let file = std::fs::OpenOptions::new()
             .create(true)

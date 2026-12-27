@@ -160,8 +160,10 @@ mod tests {
     /// and may not eat a key behind a list nobody sees. The request itself is still recorded.
     #[test]
     fn a_window_that_cannot_be_drawn_reports_not_visible_but_records_the_request() {
-        let mut ui = RecordingUi::default();
-        ui.refuse = true;
+        let mut ui = RecordingUi {
+            refuse: true,
+            ..RecordingUi::default()
+        };
         let view = view(2);
         assert!(!ui.show(&view, ANCHOR));
         assert_eq!(ui.last, Some((view, ANCHOR)), "the request is recorded either way");
@@ -228,7 +230,7 @@ mod tests {
     #[test]
     fn the_guard_passes_values_through_and_turns_a_panic_into_the_fallback() {
         assert_eq!(guard(0, || 7), 7);
-        assert_eq!(guard(false, || panic!("host frame panicked (test)")), false);
+        assert!(!guard(false, || panic!("host frame panicked (test)")));
         let got = guard(Some(view(1)), || Some(view(2)));
         assert_eq!(got, Some(view(2)));
         assert_eq!(

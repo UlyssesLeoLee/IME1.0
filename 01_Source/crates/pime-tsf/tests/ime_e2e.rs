@@ -175,8 +175,10 @@ impl Agent<LocalPredictor> {
 
 impl<P: PredictPort> Agent<P> {
     fn with_predictor(seed: &str, language: &str, predictor: P) -> Agent<P> {
-        let mut host = MemDoc::default();
-        host.doc = seed.to_string();
+        let host = MemDoc {
+            doc: seed.to_string(),
+            ..MemDoc::default()
+        };
         // The language of the product names the engine profile exactly the way the text service derives it.
         let config = TipConfig {
             language: pime_core::imeswitch::profile_of(language).to_string(),
@@ -358,8 +360,10 @@ fn e2e_secure_field_never_collects_and_never_shows() {
 
 #[test]
 fn e2e_activation_inside_a_password_box_is_inert() {
-    let mut host = MemDoc::default();
-    host.secure = true;
+    let host = MemDoc {
+        secure: true,
+        ..MemDoc::default()
+    };
     let mut ctl = TipController::new(RecordingUi::default(), host, LocalPredictor, TipConfig::default());
     ctl.activate(true); // the activation context itself is password
     let mut a = Agent {
@@ -619,10 +623,13 @@ fn multi_agent_interleaved_keystrokes_stay_isolated() {
     }
 }
 
+/// What an agent leaves behind: its number, its document, its commits and its compositions.
+type Journey = (usize, String, usize, usize);
+
 #[test]
 fn multi_agent_truly_parallel_threads_each_complete_a_full_journey() {
     let barrier = Arc::new(Barrier::new(SEEDS.len()));
-    let results: Arc<Mutex<Vec<(usize, String, usize, usize)>>> = Arc::new(Mutex::new(Vec::new()));
+    let results: Arc<Mutex<Vec<Journey>>> = Arc::new(Mutex::new(Vec::new()));
     let handles: Vec<_> = SEEDS
         .iter()
         .enumerate()

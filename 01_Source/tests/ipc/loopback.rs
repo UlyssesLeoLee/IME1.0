@@ -893,8 +893,10 @@ fn it_003_pipe_acl_names_only_the_current_user() {
         1,
         "no deny, audit or other entries: {sddl}"
     );
+    // Windows writes the built-in administrator of this machine (RID 500) as the alias LA; GitHub's machines run as it
+    let built_in_administrator = sid.starts_with("S-1-5-21-") && sid.ends_with("-500");
     assert!(
-        sddl.contains(&format!(";;;{sid})")),
+        sddl.contains(&format!(";;;{sid})")) || (built_in_administrator && sddl.contains(";;;LA)")),
         "the ACE is for {sid}: {sddl}"
     );
     assert!(
