@@ -14,11 +14,16 @@ jobs:
     env:
       CARGO_INCREMENTAL: 0
       CARGO_TERM_COLOR: always
-      CARGO_TARGET_DIR: ${{ runner.temp }}/pime-cargo-target
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      # The runner context is not available in the job-level env, so set this from a step.
+      - name: Put the Cargo target directory in the runner temp folder
+        shell: pwsh
+        run: |
+          "CARGO_TARGET_DIR=$env:RUNNER_TEMP/pime-cargo-target" >> $env:GITHUB_ENV
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
