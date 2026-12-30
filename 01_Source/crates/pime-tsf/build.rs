@@ -3,7 +3,7 @@
 //! The GNU toolchain (stable-x86_64-pc-windows-gnu) ships no `windres`, so the resource is compiled by the
 //! Windows SDK `rc.exe` when the host has the Windows Kits installed (the lane host does). The compiled `.res`
 //! is linked into the **cdylib only** (`cargo:rustc-cdylib-link-arg`): the test binaries need no version
-//! resource and GNU ld accepts a `.res` object as an input.
+//! resource. MSVC links the `.res` as it is; for GNU ld it is first wrapped into a COFF object.
 //!
 //! This is deliberately non-blocking: when no `rc.exe` is found (or it fails), the build succeeds without the
 //! resource and only prints a warning — the version metadata is the one the installers stamp, not a build gate.
@@ -54,6 +54,12 @@ fn main() {
         .status();
     match status {
         Ok(status) if status.success() && res.is_file() => {
+            // MSVC link.exe takes the `.res` itself, and refuses the hand-made object below (LNK1235: it reads the
+            // null symbol as a broken symbol table). Only GNU ld needs the wrapper.
+            if env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") {
+                println!("cargo:rustc-cdylib-link-arg={}", res.display());
+                return;
+            }
             // GNU ld does not accept a raw `.res` ("file format not recognized") and the bytes of a `.res` are
             // NOT a PE resource directory (they carry per-entry size/header words the loader would misread).
             // `wrap_res_in_coff` therefore parses the `.res`, builds the resource directory tree (root → type 16
