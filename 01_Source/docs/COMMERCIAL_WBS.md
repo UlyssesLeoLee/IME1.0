@@ -1,6 +1,8 @@
 # 商业化 WBS（COMMERCIAL-WBS-001，v1.1，2026-12-18）
 
-> **v1.1 更新（2026-12-18）**：D3 硬化收敛＋词典版权清洁化完成，发布 **v0.4.0**（无签名 pre-release）。
+> **更正（2026-12-31）**：本文件原来写着「v0.4.0 已发布」，与事实不符，当时既没有标签，也没有 GitHub Release。v0.4.0 仍待发布，准备情况见 `QUALITY_WBS.md` 的 Q1.3；以 `git tag` 和 GitHub Release 页为准。
+
+> **v1.1 更新（2026-12-18）**：D3 硬化收敛＋词典版权清洁化完成，**v0.4.0** 待发布（无签名 pre-release）。
 > 规范基线推进到 dev `3cf3497`（词典）←`b9b4753`（硬化）←`af83cea`（三 lane merge）←`af521e8`(v0.3.5)。
 > 本文件已从拼音线移植到规范基线 `D:/IME1.0`（此前仅存于 `UlyssesLeoLee/dev`）。
 
@@ -26,7 +28,7 @@
 
 | 线 | HEAD | 内容 |
 |---|---|---|
-| dev/main（规范） | `3cf3497` = **v0.4.0**（←`b9b4753`←`af83cea`←`af521e8` v0.3.5） | `cjk.rs` 拼音（**清洁词典**：Unihan 415 音节/44350 字＋WordNet 英文＋jieba 短语署名）＋日文 romaji→kana＋三语切换＋托盘；三质量 lane merge（TSF UI/GUID 冻结 F1/ime_e2e 19、setup 生命周期、多 agent mock）；**D3 硬化 M1/M2/M3/L1/L2**；门禁绿（core 335/cjk 8/tsf e2e 19/ipc 31/setup 118+15） |
+| dev/main（规范） | `3cf3497`（v0.4.0 的词典基线，**未打标签**；←`b9b4753`←`af83cea`←`af521e8` v0.3.5） | `cjk.rs` 拼音（**清洁词典**：Unihan 415 音节/44350 字＋WordNet 英文＋jieba 短语署名）＋日文 romaji→kana＋三语切换＋托盘；三质量 lane merge（TSF UI/GUID 冻结 F1/ime_e2e 19、setup 生命周期、多 agent mock）；**D3 硬化 M1/M2/M3/L1/L2**；门禁绿（core 335/cjk 8/tsf e2e 19/ipc 31/setup 118+15） |
 | 拼音 worktree `UlyssesLeoLee/dev` | `4d40137` | 对抗审查 F1/F2/F4＋三层 mock＋`pinyin.rs`（**重复且更弱，已被 cjk.rs 取代，不并入 dev**）；SEC-49/50 隐私修复 `596f805` 仅此线（H1，realtime AI 默认关闭） |
 
 **决定（用户选 B）**：发布基线 = **v0.3.5**。本线 `pinyin.rs` **不合并进 dev**（与 cjk.rs 重复/冲突）；其对抗硬化（F1/F2/F4）若 dev 线缺失则单独移植（见 §6 P3）。
@@ -179,7 +181,7 @@ WP-09（VM）与 A 线并行准备。
 - 用 `git archive v0.3.5` 抽取源码到 `D:/orcaWork/IME1.0/v035-build`（避开 MAGOS worktree 守护，不建 lane）；build-installer.js 0.3.5 构建中（proc_49c59c37f0b1）。
 - WP-15 子代理回传：10/10 双引擎通过（5 项等价替代，待与原判定基准逐条核）；WP-09 VM 子代理中断，终态未记录。
 
-### 2026-12-18 D3 硬化收敛＋词典版权清洁化＋v0.4.0 发布（用户指令"推进到 d3 完成，然后 e2e 测试"→"更新 wbs，release 新版本，制定后续开发计划"）
+### 2026-12-18 D3 硬化收敛＋词典版权清洁化＋v0.4.0 发布准备（用户指令"推进到 d3 完成，然后 e2e 测试"→"更新 wbs，release 新版本，制定后续开发计划"）
 
 **D3.1 对抗式评审（WP-19）✅**：只读子代理 deleg_6f4d9e84 对三 merged lane（126d447..af83cea，21 文件 +2369/-22）做 Standards/Spec 双轴评审＋隔离测试。结论：三 lane 本身**无 high release-blocker**；H1 为分支级历史缺口（SEC-49/50 仅拼音线 596f805，realtime AI 默认双重关闭）。findings 落盘 `02_Verification/D3-REVIEW-DICT-FINDINGS.md`。
 
@@ -198,17 +200,17 @@ WP-09（VM）与 A 线并行准备。
 
 **回归全绿（协调者隔离/顺序复跑核验）**：pime-core lib **335/0**、cjk **8/8**、pime-tsf ime_e2e **19/0**、pime-ipc loopback **31/0**、pime-setup lib **118/0**、real_fs **15/0**（含 st_035）。FAST `run-all.js` 并行共享 target 撞锁 SIGTERM(143) 超时——非代码回归，以隔离套件为准。
 
-**v0.4.0 发布**：版本真源 7 处 bump 0.3.5→0.4.0（5 Cargo.toml＋version.rc＋package.json；crate 间依赖 path 无 pin，GUID 冻结注释/测试夹具的 0.3.5 保留不动）。独立 target-release 构建 installer＋VSIX→GitHub **pre-release**（无签名、D-184 无真机报告、仅隔离 VM、AI 默认关闭）。
+**v0.4.0 发布准备（当时未完成发布）**：版本真源 7 处 bump 0.3.5→0.4.0（5 Cargo.toml＋version.rc＋package.json；crate 间依赖 path 无 pin，GUID 冻结注释/测试夹具的 0.3.5 保留不动）。独立 target-release 构建 installer＋VSIX→GitHub **pre-release**（无签名、D-184 无真机报告、仅隔离 VM、AI 默认关闭）。
 
 ## 6. 后续开发计划（2026-12-18 重排，以 v0.4.0 为基线）
 
-**关键路径**：v0.4.0 已发布（代码成熟＋清洁词典＋硬化闭环，但**仍未实机验证、未签名**）。
+**关键路径**：v0.4.0 待发布（代码成熟＋清洁词典＋硬化闭环，但**仍未实机验证、未签名**）。
 通往商业 v1.0.0 的唯一硬门槛仍是 **真机验证＋签名**：
 **WP-09（VM 引导修复）→ WP-10（M4 真机 live report，闭 D-184）→ WP-13（M5 安装器实装）→ WP-14（签名）→ WP-23（v1.0.0）**。
 拼音/三语/托盘/多 agent 在 dev **已实现并有 mock 证据**，是**实机验证项**而非开发项。
 
 ### P0 — 已完成
-- ✅ v0.3.5 原型发布（D1）；✅ 三质量 lane merge＋回归地基（D1）；✅ D2.5 host perf；✅ D3 硬化＋词典清洁化＋v0.4.0 pre-release。
+- ✅ v0.3.5 原型发布（D1）；✅ 三质量 lane merge＋回归地基（D1）；✅ D2.5 host perf；✅ D3 硬化＋词典清洁化；⏳ v0.4.0 pre-release 待发布。
 
 ### P1 — 真机验证（v1.0.0 唯一硬门槛，最高优先）
 - **WP-09 VM 引导修复**（当前最大阻塞 D-184）：`PIME-Test-01` TGT-FRESH 已应用 Windows 文件但无 EFI 引导。路线：WinPE 内 diskpart 建 EFI 系统分区＋bcdboot 写引导，或重跑完整无人值守 setup。**需用户拍板修复路线**（此前选 Z 暂搁）。绝不触碰其它项目黄金盘（SandTree-Golden/Win11-Golden）。

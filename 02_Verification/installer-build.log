@@ -1,36 +1,34 @@
-IME1.0 installer 0.3.4
-  cargo target dir: C:\cargo-target-ime
+IME1.0 installer 0.4.0
+  cargo target dir: F:\pime-gate\gate
 
 == pime-core: cargo build --release --target x86_64-pc-windows-gnu -p pime-core --bin pime-core  (.)
-warning: `pime-core` (lib) generated 1 warning (run `cargo fix --lib -p pime-core` to apply 1 suggestion)
-    Finished `release` profile [optimized] target(s) in 31.33s
+Finished `release` profile [optimized] target(s) in 0.08s
 
 == pime-tsf (text service DLL): cargo build --release --target x86_64-pc-windows-gnu  (crates\pime-tsf)
-warning: `pime-tsf` (lib) generated 2 warnings (run `cargo fix --lib -p pime-tsf` to apply 2 suggestions)
-    Finished `release` profile [optimized] target(s) in 27.10s
+Finished `release` profile [optimized] target(s) in 2.59s
 
 == pime-tray (resident tray): cargo build --release --target x86_64-pc-windows-gnu  (crates\pime-tray)
-   Compiling pime-tray v0.1.0 (E:\IME1.0\01_Source\crates\pime-tray)
-    Finished `release` profile [optimized] target(s) in 38.91s
+   Compiling pime-tray v0.1.0 (D:\IME1.0\01_Source\crates\pime-tray)
+    Finished `release` profile [optimized] target(s) in 2m 08s
 
 == pime-ai-worker (speech service client): cargo build --release --target x86_64-pc-windows-gnu  (crates\pime-ai-worker)
-   Compiling pime-ai-worker v0.3.4 (E:\IME1.0\01_Source\crates\pime-ai-worker)
-    Finished `release` profile [optimized] target(s) in 16.95s
+   Compiling pime-ai-worker v0.4.0 (D:\IME1.0\01_Source\crates\pime-ai-worker)
+    Finished `release` profile [optimized] target(s) in 51.11s
 
 == pime-agent (the interface for the AI clients): cargo build --release --target x86_64-pc-windows-gnu  (crates\pime-agent)
-   Compiling pime-agent v0.1.0 (E:\IME1.0\01_Source\crates\pime-agent)
-    Finished `release` profile [optimized] target(s) in 36.91s
+   Compiling pime-agent v0.1.0 (D:\IME1.0\01_Source\crates\pime-agent)
+    Finished `release` profile [optimized] target(s) in 1m 26s
 
 == VS Code extension
   note: the extension has no media/ folder yet (P6 produces it); the .vsix is built without one
-  vsce 4.0.0: npx --yes @vscode/vsce@4.0.0 package --no-dependencies --allow-missing-repository --out E:\IME1.0\01_Source\dist\programming-ime-vscode-bridge-0.3.4.vsix
+  vsce 4.0.0: npx --yes @vscode/vsce@4.0.0 package --no-dependencies --allow-missing-repository --out D:\IME1.0\01_Source\dist\programming-ime-vscode-bridge-0.4.0.vsix
     | INFO  Files included in the VSIX:
-  | programming-ime-vscode-bridge-0.3.4.vsix
+  | programming-ime-vscode-bridge-0.4.0.vsix
   | ├─ [Content_Types].xml 
   | ├─ extension.vsixmanifest 
   | └─ extension/
-  |    ├─ LICENSE.txt [1.08 KB]
-  |    ├─ package.json [11.33 KB]
+  |    ├─ LICENSE.txt [34.36 KB]
+  |    ├─ package.json [11.57 KB]
   |    ├─ package.nls.ja.json [2.86 KB]
   |    ├─ package.nls.json [2.25 KB]
   |    ├─ package.nls.zh-cn.json [2.27 KB]
@@ -43,26 +41,26 @@ warning: `pime-tsf` (lib) generated 2 warnings (run `cargo fix --lib -p pime-tsf
   |    │  ├─ rust.json [4.96 KB]
   |    │  └─ typescript.json [3.59 KB]
   |    ├─ language-plugins/
-  |    │  ├─ cypher.json [7.42 KB]
-  |    │  ├─ plsql.json [8.15 KB]
-  |    │  └─ tsql.json [8.87 KB]
+  |    │  ├─ cypher.json [7.8 KB]
+  |    │  ├─ plsql.json [8.54 KB]
+  |    │  └─ tsql.json [9.32 KB]
   |    └─ src/
-  |       ├─ annotate.js [8.78 KB]
-  |       ├─ coreprocess.js [2.92 KB]
-  |       ├─ engine.js [33.17 KB]
-  |       ├─ extension.js [36.42 KB]
-  |       ├─ f1.js [45.96 KB]
-  |       ├─ f2.js [18.69 KB]
+  |       ├─ annotate.js [8.77 KB]
+  |       ├─ coreprocess.js [3.43 KB]
+  |       ├─ engine.js [34.1 KB]
+  |       ├─ extension.js [36.55 KB]
+  |       ├─ f1.js [48.6 KB]
+  |       ├─ f2.js [18.7 KB]
   |       ├─ filegate.js [12.89 KB]
   |       ├─ languageState.js [3.12 KB]
-  |       ├─ runtime.js [3.83 KB]
-  |       ├─ core/ (22 files) [365.32 KB]
+  |       ├─ runtime.js [4.25 KB]
+  |       ├─ core/ (22 files) [369.06 KB]
   |       └─ ui/ (2 files) [26.48 KB]
   | 
   | => Run vsce ls --tree to see all included files.
   | 
-  |  DONE  Packaged: E:\IME1.0\01_Source\dist\programming-ime-vscode-bridge-0.3.4.vsix (50 files, 213.84 KB)
-  programming-ime-vscode-bridge-0.3.4.vsix: 218970 bytes, 50 files
+  |  DONE  Packaged: D:\IME1.0\01_Source\dist\programming-ime-vscode-bridge-0.4.0.vsix (50 files, 227.13 KB)
+  programming-ime-vscode-bridge-0.4.0.vsix: 232582 bytes, 50 files
          [Content_Types].xml
          extension.vsixmanifest
          extension/LICENSE.txt
@@ -117,8 +115,8 @@ warning: `pime-tsf` (lib) generated 2 warnings (run `cargo fix --lib -p pime-tsf
   ok   contains src/ (33 files), package.nls*.json (3), LICENSE, language-packs/ (7), language-plugins/ (3)
   note: no media/ in the package (the extension folder has none yet)
   ok   no scripts/, .vscode/, node_modules/, tests or source maps
-  ok   package.json version 0.3.4
-  ok   extension.vsixmanifest: pime-local-prototype.programming-ime-vscode-bridge 0.3.4
+  ok   package.json version 0.4.0
+  ok   extension.vsixmanifest: pime-local-prototype.programming-ime-vscode-bridge 0.4.0
   ok   33 JavaScript files pass node --check
   ok   every relative require() and __dirname path resolves inside the package
   note: extension/src/core/languages.js: ../../../../language-packs leaves the extension (development-layout fallback of findPackDir() (the in-package language-packs/ is tried first))
@@ -126,8 +124,8 @@ warning: `pime-tsf` (lib) generated 2 warnings (run `cargo fix --lib -p pime-tsf
   ok   negative control: without the packaged language-packs/ the same call fails (it does not find the repository copy)
 
 == pime-setup (installer stub): cargo build --release --target x86_64-pc-windows-gnu  (crates\pime-setup)
-warning: `pime-core` (lib) generated 1 warning (run `cargo fix --lib -p pime-core` to apply 1 suggestion)
-    Finished `release` profile [optimized] target(s) in 19.88s
+warning: pime-setup@0.4.0: windres was not found: the program is built without an icon
+    Finished `release` profile [optimized] target(s) in 1m 04s
 
 == checks on the result
 ok   machine is x64 (0x8664), found x64 (AMD64)
@@ -144,9 +142,9 @@ ok   --dry-run finds and verifies the payload (exit 0)
 ok   --dry-run created nothing
 
 build-installer: OK
-  installer   E:\IME1.0\01_Source\dist\ProgrammingIME-0.3.4-win-x64-setup.exe
-              10414901 bytes   sha256 15efd877b229a066d85059de633b718668906ade5e4ebae75cae9feac2fbfdc6   (ProgrammingIME-0.3.4-win-x64-setup.exe.sha256 written)
-  stub        791552 bytes (pime-setup.exe, x64 console, unsigned)
-  payload     pime_tsf.dll 2706432, pime-core.exe 3221063, LICENSE 1085, programming-ime.vsix 218970, pime.ico 66724, pime-tray.exe 1142784, pime-ai-worker.exe 400896, pime-mcp.exe 1013760, pime-ime.exe 850944, meta.json 87
-  extension   programming-ime-vscode-bridge-0.3.4.vsix 218970 bytes, 50 files, id pime-local-prototype.programming-ime-vscode-bridge
+  installer   D:\IME1.0\01_Source\dist\ProgrammingIME-0.4.0-win-x64-setup.exe
+              15650545 bytes   sha256 43fef7180de0f659aa8888e62a7815e078501a9aa4a94d2987c8425399305d4d   (ProgrammingIME-0.4.0-win-x64-setup.exe.sha256 written)
+  stub        733696 bytes (pime-setup.exe, x64 console, unsigned)
+  payload     pime_tsf.dll 3761664, pime-core.exe 4273572, LICENSE 35184, programming-ime.vsix 232582, pime.ico 66724, pime-tray.exe 2192896, pime-ai-worker.exe 402944, pime-mcp.exe 2056192, pime-ime.exe 1894400, meta.json 87
+  extension   programming-ime-vscode-bridge-0.4.0.vsix 232582 bytes, 50 files, id pime-local-prototype.programming-ime-vscode-bridge
   NOT signed (SmartScreen will warn). NOT run: the text service DLL is unverified in a VM, so this is a pre-release.

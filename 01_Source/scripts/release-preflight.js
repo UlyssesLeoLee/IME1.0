@@ -1,5 +1,5 @@
 'use strict';
-// The preflight of the release: what is still missing before v0.3.5 can be published.
+// The preflight of the release: what is still missing before the version of package.json can be published.
 //
 //   node scripts/release-preflight.js
 //
@@ -19,6 +19,9 @@ const {spawnSync} = require('node:child_process');
 
 const root = path.resolve(__dirname, '..', '..');
 const read = relative => fs.readFileSync(path.join(root, relative), 'utf8');
+
+// The version has one source, so that the names below cannot fall behind a release.
+const version = JSON.parse(read('01_Source/editor-bridges/vscode/package.json')).version;
 
 let problems = 0;
 const check = (ok, what, how = '') => {
@@ -57,7 +60,7 @@ if (limit === null || charged === null) {
 const claims = read('02_Verification/IME_FRAMEWORK_MATRIX.md').match(
   /installer_file = ([^\r\n]+)/,
 );
-const installerName = claims ? claims[1].trim() : 'ProgrammingIME-0.3.5-win-x64-setup.exe';
+const installerName = claims ? claims[1].trim() : `ProgrammingIME-${version}-win-x64-setup.exe`;
 const installer = path.join(root, '01_Source', 'dist', installerName);
 if (!fs.existsSync(installer)) {
   check(false, `the installer is on the disk: ${installerName}`);
@@ -161,7 +164,7 @@ for (const script of ['tests/smoke/installer-claims-check.js', 'tests/smoke/evid
 const releaseFiles = [
   ['01_Source/dist', installerName],
   ['01_Source/dist', `${installerName}.sha256`],
-  ['01_Source/dist', 'programming-ime-vscode-bridge-0.3.5.vsix'],
+  ['01_Source/dist', `programming-ime-vscode-bridge-${version}.vsix`],
 ];
 for (const [directory, name] of releaseFiles) {
   const file = path.join(root, directory, name);
