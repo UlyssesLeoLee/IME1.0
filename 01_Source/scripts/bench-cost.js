@@ -12,6 +12,7 @@
 const {spawnSync} = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
+const {sourceStamp} = require('./gate-env.js');
 
 const SOURCE_ROOT = path.resolve(__dirname, '..');
 const REPO_ROOT = path.resolve(SOURCE_ROOT, '..');
@@ -73,6 +74,7 @@ const latency = report.latency || {};
 const cost = report.cost || {};
 const evidence = {
   schema_version: 'tase.cost-benchmark.v1',
+  source: sourceStamp(),
   measured_at: new Date().toISOString(),
   machine: process.env.COMPUTERNAME || 'unknown',
   budget: {

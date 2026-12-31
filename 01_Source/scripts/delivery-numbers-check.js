@@ -102,5 +102,15 @@ check(logInstaller === setupSum && logInstaller > 0,
   'the gate ran the installer crate in this round: the log and the persisted evidence agree',
   `the log says ${logInstaller}, the evidence says ${setupSum}`);
 
+// 6. every piece of evidence comes from the same code (QUALITY_WBS Q1.5). The installer transcript and the mutation
+// report are not in this list: they are made on their own, and STATUS.md says from which commit.
+{
+  const stampOf = text => (/commit [0-9a-f]{40}[^\r\n"]*/.exec(text) || ['no commit in it'])[0].trim();
+  const files = ['run-all-2026-11-04.log', 'rust-test-result.txt', 'tsf-test-result.txt', 'setup-test-result.txt',
+    'node-test-result.txt', 'cost-benchmark.json', 'uat/uat-results.json', 'uat/uat-results-rust.json', 'test-execution-report.json'];
+  const stamps = files.map(name => stampOf(fs.existsSync(path.join(root, '02_Verification', name)) ? read(`02_Verification/${name}`) : ''));
+  files.forEach((name, i) => check(stamps[i] === stamps[0] && stamps[i].startsWith('commit '), `the evidence ${name} is of the same code`, stamps[i].slice(0, 60)));
+}
+
 console.log(`\n${problems} problem(s)`);
 process.exit(problems ? 1 : 0);

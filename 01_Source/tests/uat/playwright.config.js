@@ -1,7 +1,9 @@
 'use strict';
 const path = require('node:path');
+const {sourceStamp} = require('../../scripts/gate-env.js');
 const evidence = process.env.UAT_EVIDENCE_DIR || path.resolve(__dirname, '..', '..', '..', '02_Verification', 'uat');
 module.exports = {
+  metadata: {source: sourceStamp()}, // the JSON report says which code it tested
   testDir: path.join(__dirname, 'tests'),
   outputDir: path.join(evidence, 'artifacts'),
   timeout: 120000,

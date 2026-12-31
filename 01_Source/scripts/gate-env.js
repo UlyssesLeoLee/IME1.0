@@ -8,6 +8,7 @@
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const {spawnSync} = require('node:child_process');
 
 function gateTargetDir(env = process.env, tmp = os.tmpdir()) {
   if (env.PIME_TARGET_DIR) return path.resolve(env.PIME_TARGET_DIR);
@@ -60,4 +61,19 @@ function findGcc(env) {
 const INTERRUPTED = /\(exit code: 143\)/;
 const wasInterrupted = (status, out) => status === 143 || INTERRUPTED.test(out || '');
 
-module.exports = {gateTargetDir, spaceProblems, wasInterrupted, cCompilerEnv, NEED_TARGET_GB, NEED_TEMP_GB};
+// Which code a piece of evidence belongs to: the commit, and the source files that differed from it. Every evidence
+// file carries this line, so that delivery-numbers-check.js can prove that they all come from one commit (Q1.5).
+// Documents are left out: editing one does not change what was tested.
+function sourceStamp(root = path.resolve(__dirname, '..', '..')) {
+  const git = (...args) => {
+    const r = spawnSync('git', ['-c', 'core.quotepath=off', ...args], {cwd: root, encoding: 'utf8'});
+    return r.status === 0 ? r.stdout : null;
+  };
+  const commit = git('rev-parse', 'HEAD');
+  if (!commit) return 'commit unknown (not a git checkout)';
+  const changed = (git('status', '--porcelain', '--untracked-files=no', '--', '01_Source') || '').split('\n')
+    .map(line => line.slice(3)).filter(file => file && !/\.md$/.test(file));
+  return `commit ${commit.trim()}${changed.length ? ` + uncommitted: ${changed.join(', ')}` : ''}`;
+}
+
+module.exports = {sourceStamp, gateTargetDir, spaceProblems, wasInterrupted, cCompilerEnv, NEED_TARGET_GB, NEED_TEMP_GB};

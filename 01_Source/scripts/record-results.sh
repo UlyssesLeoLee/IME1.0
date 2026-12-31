@@ -8,9 +8,11 @@ export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-${TMPDIR:-/tmp}/pime-cargo-target}"
 OUT_DIR="../02_Verification"
 RUST_OUT="$OUT_DIR/rust-test-result.txt"
 NODE_OUT="$OUT_DIR/node-test-result.txt"
+stamp=$(node -p "require('./scripts/gate-env.js').sourceStamp()")
 core_version=$(grep -m1 '^version' crates/pime-core/Cargo.toml | cut -d'"' -f2)
 {
 echo "# Rust core (pime-core $core_version) verification record"
+echo "# $stamp"
 echo "# date: $(date -Iseconds)"
 echo "# host: $(rustc -vV | grep '^host'), $(rustc --version), $(cargo --version)"
 echo "# Raw output of the commands below, in order. Build outputs went to a scratch CARGO_TARGET_DIR outside the repo. Edition 2024."
@@ -43,6 +45,7 @@ core_exe="$CARGO_TARGET_DIR/debug/pime-core.exe"
 [ -f "$core_exe" ] || core_exe="$CARGO_TARGET_DIR/debug/pime-core"
 {
 echo "# JavaScript tests (tests/js, node:test) - raw output, $(date -Iseconds), node $(node -v)"
+echo "# $stamp"
 echo "# command: PIME_CORE_EXE=<debug pime-core> node --test --test-reporter=tap *.test.js   (the engine differential tests run because the core exe is set); then node scripts/check-syntax.js"
 echo
 ( cd tests/js && PIME_CORE_EXE="$core_exe" node --test --test-reporter=tap *.test.js 2>&1 )

@@ -25,7 +25,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const {runCargoSuite} = require('../scripts/cargo-suite.js');
-const {gateTargetDir, spaceProblems, wasInterrupted, cCompilerEnv} = require('../scripts/gate-env.js');
+const {sourceStamp, gateTargetDir, spaceProblems, wasInterrupted, cCompilerEnv} = require('../scripts/gate-env.js');
 
 const tests = __dirname, src = path.resolve(tests, '..'), root = path.resolve(src, '..');
 const verification = path.join(root, '02_Verification');
@@ -44,6 +44,7 @@ const FAST = ['syntax', 'fixtures', 'golden', 'rust', 'js', 'smoke', 'tsf', 'age
 const want = k => all || (fast && FAST.includes(k)) || has(`--${k}`);
 const onlyUat = (() => { const i = args.indexOf('--only-uat'); return i >= 0 ? args[i + 1] : null; })();
 const targetDir = gateTargetDir();
+const stamp = `# ${sourceStamp()}\n# started ${new Date().toISOString()}\n`; // the head of every evidence file
 process.env.CARGO_TARGET_DIR = targetDir; // every script a step starts has to look for the binaries in the same place
 const coreExe = process.env.PIME_CORE_EXE || path.join(targetDir, 'debug', 'pime-core.exe');
 const isWin = process.platform === 'win32';
@@ -71,6 +72,7 @@ try {
   // opened synchronously and truncated at once: an asynchronous stream would still be unopened when the process
   // exits, and the log would keep the content of the previous round
   logFd = fs.openSync(LOG_PATH, 'w');
+  fs.writeSync(logFd, stamp);
   const writeOut = process.stdout.write.bind(process.stdout);
   const writeErr = process.stderr.write.bind(process.stderr);
   process.stdout.write = (chunk, ...rest) => {
@@ -105,7 +107,7 @@ const RETRY_PAUSE_MEMORY_MS = 60000;
 // in the test titles, and it reads these files. Without them it would map against a stale run.
 function saveEvidence(name, text) {
   try {
-    fs.writeFileSync(path.join(verification, `${name}-test-result.txt`), text.replace(/\r\n/g, '\n'), 'utf8');
+    fs.writeFileSync(path.join(verification, `${name}-test-result.txt`), stamp + text.replace(/\r\n/g, '\n'), 'utf8');
   } catch (e) {
     console.log(`note: the evidence file of ${name} was not written: ${e.message}`);
   }
