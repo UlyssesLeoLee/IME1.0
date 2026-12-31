@@ -267,7 +267,8 @@ if (args.includes('--help') || args.includes('-h')) {
     '  0  every mutation was caught',
     '  1  the suite does not notice a mutation (a hole in the test suite)',
     '  2  a file was not restored (the tree is not the one the round found)',
-    '  3  the result of a mutation is unknown (the suite did not run: the machine, not the code)',
+    '  3  the result of a mutation is unknown (the suite did not run: the machine, not the code),',
+    '     or a suite is red before anything is broken',
     '  4  a mutation is stale (the text to break is not in the file any more: it verified nothing - D-111)',
     '  5  the round checked nothing, or the restore of a file was refused (the tree has to be put back by hand)',
   ].join('\n'));
@@ -323,6 +324,9 @@ try {
   }
 } catch { /* the disk space cannot be read: the round simply runs */ }
 
+// Declared before the loop: a refused restore sets it from inside the loop, and a later declaration would end the
+// round with a ReferenceError at exactly the moment the message about the broken tree matters.
+let exitCode = 0;
 let caught = 0;
 
 // The design entry a case protects: a requirement of the SRS, a case of the test design, or the ruling of the user
@@ -354,6 +358,23 @@ const changedElsewhere = [];
 function anchorPattern(text) {
   const escaped = text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\r?\n/g, '\\r?\\n');
   return new RegExp(escaped);
+}
+
+// A suite that is red BEFORE anything is broken fails for every mutation as well, and the round would call each of
+// them "caught" although it proved nothing. Every suite of the round therefore has to be green once, untouched.
+const baselines = new Map(selected.map(item => [JSON.stringify(item.suite), item.suite]));
+const redBaselines = [];
+for (const suite of baselines.values()) {
+  const name = `${suite.kind}:${suite.crate || suite.file}`;
+  const run = runSuite(suite);
+  write(`BASELINE ${name}: ${run.status === 0 ? 'green' : `RED (exit ${run.status})`}`);
+  if (run.status === 0) continue;
+  redBaselines.push(name);
+  for (const line of run.out.split(/\r?\n/).filter(l => /\.\.\. FAILED|--- FAILED|^not ok|^error/.test(l)).slice(0, 5)) write(`         ${line}`);
+}
+if (redBaselines.length) {
+  write(`the round is RED (exit 3): without any mutation these suites are not green, so nothing could be checked: ${redBaselines.join(', ')}`);
+  process.exit(3);
 }
 
 for (const item of selected) {
@@ -487,10 +508,9 @@ write(`the run checked ${caught + missed + errors.length + stale} mutations: ${c
 //      has to be put back by hand)
 // The order below is the order of severity: a damaged tree first (nothing else can be believed), then the unknown
 // results, then the missed ones, then the stale ones.
-let exitCode = 0;
 if (damaged.length) {
   write(`FAIL: these files were not restored: ${damaged.join(', ')}`);
-  exitCode = 2;
+  if (!exitCode) exitCode = 2; // a refused restore (5) damages the tree as well and names the reason
 }
 if (errors.length) {
   write(`the result of ${errors.length} mutation(s) is unknown: ${errors.join(', ')}`);

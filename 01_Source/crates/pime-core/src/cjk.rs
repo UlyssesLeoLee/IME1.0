@@ -456,6 +456,18 @@ pub fn english_candidates(prefix: &str) -> Vec<String> {
 mod tests {
     use super::*;
 
+    /// "fnm" is the prefix of the Rust main function: where that is not allowed no candidate may appear (ST-008),
+    /// so the dictionary must not answer with an acronym ("fnma") or a Roman numeral ("cxxxv").
+    #[test]
+    fn an_acronym_or_a_roman_numeral_is_not_an_english_candidate() {
+        for prefix in ["fnm", "cxxx", "lxx", "fhl"] {
+            assert_eq!(english_candidates(prefix), Vec::<String>::new(), "{prefix}");
+        }
+        for word in ["html", "json", "sql", "cli", "cpu", "tcp", "nth", "mnemonic", "svelte", "schwa"] {
+            assert!(dictionaries().english.iter().any(|known| *known == word), "{word} stays");
+        }
+    }
+
     #[test]
     fn one_syllable_gives_the_characters_of_it() {
         let candidates = pinyin_candidates("ni");

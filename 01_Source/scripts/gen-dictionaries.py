@@ -390,11 +390,38 @@ def sense_counts(path: Path, pos=None):
             counts[lemma] = counts.get(lemma, 0) + int(fields[3])
     return counts
 
+# Short forms people do type, although they are not spelled like a word.
+SHORT_FORMS = set("""
+cd cli cpu crt db dbms dna dsl dvd ftp gb gbit ghz gps hz jr kb kbit khz lcd llm mb mbit mhz mpeg mr mrs ms nlp nth pc pm px rna sgml tb tcp tv vcr
+vs wlan www xmas dhow
+""".split())
+
+def onset(word):
+    """The consonants a word starts with ("string" -> "str"); a leading y counts as a vowel."""
+    return re.match(r'[^aeiouy]*', word).group()
+
+# The lower-case spelling of the numerals up to 399, and the two misprints of WordNet; "mix" and "mild" need an m.
+ROMAN_NUMERAL = re.compile(r'(?=...)(c{0,3}(xc|xl|l?x{0,3})(ix|iv|v?i{0,3})|ilxx?x?)')
+
+def is_noise(word, tagged_onsets):
+    """WordNet holds acronyms and Roman numerals in lower case ("fnma", "cxxxv"), and its index does not tell them
+    apart from words. They came up for prefixes that are no English at all: "fnm" is the prefix of the Rust main
+    function, and where that is not allowed no candidate may appear (ST-008). Such an entry starts with consonants no
+    word of the tagged texts starts with, and has no vowel or only a few letters ("mnemonic" and "svelte" stay)."""
+    if ROMAN_NUMERAL.fullmatch(word) and word not in SHORT_FORMS:
+        return True
+    return (word not in SHORT_FORMS and onset(word) not in tagged_onsets
+            and (len(word) <= 4 or not re.search('[aeiouy]', word)))
+
 def gen_english(words_dir: Path, out_path: Path):
     # without the counts the list would be alphabetical, and the common words would fall out of the window
     counts = sense_counts(words_dir / "index.sense")
     nouns = sense_counts(words_dir / "index.sense", '1')
     verbs = sense_counts(words_dir / "index.sense", '2')
+    # what the tagged texts really hold, before the curated words get a count of their own
+    tagged = {w for w, count in counts.items() if count > 0}
+    kept = tagged | set(TECH_WORDS)
+    tagged_onsets = {onset(w) for w in tagged if re.fullmatch('[a-z]{4,}', w) and re.search('[aeiouy]', w)}
     all_lemmas = set()
     for pos in ('noun', 'verb', 'adj', 'adv'):
         idx = words_dir / f"index.{pos}"
@@ -429,7 +456,7 @@ def gen_english(words_dir: Path, out_path: Path):
             lines.append(w)
             seen.add(w)
     for w in sorted(all_lemmas, key=lambda w: (-counts.get(w, 0), w)):
-        if w not in seen:
+        if w not in seen and (w in kept or not is_noise(w, tagged_onsets)):
             lines.append(w)
             seen.add(w)
 
