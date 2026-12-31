@@ -1,8 +1,8 @@
 # 商业化 WBS（COMMERCIAL-WBS-001，v1.1，2026-12-18）
 
-> **更正（2026-12-31）**：本文件原来写着「v0.4.0 已发布」，与事实不符，当时既没有标签，也没有 GitHub Release。v0.4.0 仍待发布，准备情况见 `QUALITY_WBS.md` 的 Q1.3；以 `git tag` 和 GitHub Release 页为准。
+> **更正（2026-12-31）**：本文件原来写着「v0.4.0 已发布」，与事实不符，当时既没有标签，也没有 GitHub Release。v0.4.0 实际于 2026-12-31 作为预发布版公开（标签指向 `bc20f8c`，经过见 `QUALITY_WBS.md` 的 Q1.3）；以 `git tag` 和 GitHub Release 页为准。
 
-> **v1.1 更新（2026-12-18）**：D3 硬化收敛＋词典版权清洁化完成，**v0.4.0** 待发布（无签名 pre-release）。
+> **v1.1 更新（2026-12-18）**：D3 硬化收敛＋词典版权清洁化完成，**v0.4.0** 于 2026-12-31 发布（无签名 pre-release）。
 > 规范基线推进到 dev `3cf3497`（词典）←`b9b4753`（硬化）←`af83cea`（三 lane merge）←`af521e8`(v0.3.5)。
 > 本文件已从拼音线移植到规范基线 `D:/IME1.0`（此前仅存于 `UlyssesLeoLee/dev`）。
 
@@ -28,7 +28,7 @@
 
 | 线 | HEAD | 内容 |
 |---|---|---|
-| dev/main（规范） | `3cf3497`（v0.4.0 的词典基线，**未打标签**；←`b9b4753`←`af83cea`←`af521e8` v0.3.5） | `cjk.rs` 拼音（**清洁词典**：Unihan 415 音节/44350 字＋WordNet 英文＋jieba 短语署名）＋日文 romaji→kana＋三语切换＋托盘；三质量 lane merge（TSF UI/GUID 冻结 F1/ime_e2e 19、setup 生命周期、多 agent mock）；**D3 硬化 M1/M2/M3/L1/L2**；门禁绿（core 335/cjk 8/tsf e2e 19/ipc 31/setup 118+15） |
+| dev/main（规范） | `3cf3497`（v0.4.0 的词典基线，标签后来打在 `bc20f8c`；←`b9b4753`←`af83cea`←`af521e8` v0.3.5） | `cjk.rs` 拼音（**清洁词典**：Unihan 415 音节/44350 字＋WordNet 英文＋jieba 短语署名）＋日文 romaji→kana＋三语切换＋托盘；三质量 lane merge（TSF UI/GUID 冻结 F1/ime_e2e 19、setup 生命周期、多 agent mock）；**D3 硬化 M1/M2/M3/L1/L2**；门禁绿（core 335/cjk 8/tsf e2e 19/ipc 31/setup 118+15） |
 | 拼音 worktree `UlyssesLeoLee/dev` | `4d40137` | 对抗审查 F1/F2/F4＋三层 mock＋`pinyin.rs`（**重复且更弱，已被 cjk.rs 取代，不并入 dev**）；SEC-49/50 隐私修复 `596f805` 仅此线（H1，realtime AI 默认关闭） |
 
 **决定（用户选 B）**：发布基线 = **v0.3.5**。本线 `pinyin.rs` **不合并进 dev**（与 cjk.rs 重复/冲突）；其对抗硬化（F1/F2/F4）若 dev 线缺失则单独移植（见 §6 P3）。
@@ -204,13 +204,13 @@ WP-09（VM）与 A 线并行准备。
 
 ## 6. 后续开发计划（2026-12-18 重排，以 v0.4.0 为基线）
 
-**关键路径**：v0.4.0 待发布（代码成熟＋清洁词典＋硬化闭环，但**仍未实机验证、未签名**）。
+**关键路径**：v0.4.0 已发布（代码成熟＋清洁词典＋硬化闭环，但**仍未实机验证、未签名**）。
 通往商业 v1.0.0 的唯一硬门槛仍是 **真机验证＋签名**：
 **WP-09（VM 引导修复）→ WP-10（M4 真机 live report，闭 D-184）→ WP-13（M5 安装器实装）→ WP-14（签名）→ WP-23（v1.0.0）**。
 拼音/三语/托盘/多 agent 在 dev **已实现并有 mock 证据**，是**实机验证项**而非开发项。
 
 ### P0 — 已完成
-- ✅ v0.3.5 原型发布（D1）；✅ 三质量 lane merge＋回归地基（D1）；✅ D2.5 host perf；✅ D3 硬化＋词典清洁化；⏳ v0.4.0 pre-release 待发布。
+- ✅ v0.3.5 原型发布（D1）；✅ 三质量 lane merge＋回归地基（D1）；✅ D2.5 host perf；✅ D3 硬化＋词典清洁化；✅ v0.4.0 pre-release（2026-12-31）。
 
 ### P1 — 真机验证（v1.0.0 唯一硬门槛，最高优先）
 - **WP-09 VM 引导修复**（当前最大阻塞 D-184）：`PIME-Test-01` TGT-FRESH 已应用 Windows 文件但无 EFI 引导。路线：WinPE 内 diskpart 建 EFI 系统分区＋bcdboot 写引导，或重跑完整无人值守 setup。**需用户拍板修复路线**（此前选 Z 暂搁）。绝不触碰其它项目黄金盘（SandTree-Golden/Win11-Golden）。

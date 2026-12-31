@@ -11,7 +11,7 @@
    - 或者直接跑 仓库里的 `01_Source\dist\ProgrammingIME-0.4.0-win-x64-setup.exe`
      （15,650,545 字节，sha256 `43fef7180de0f659aa8888e62a7815e078501a9aa4a94d2987c8425399305d4d`；
      **认这个摘要再装**，别拿错版本——安装向导会自己发现旧版并提示先卸）。
-   - 手上没有这个安装包 ⇒ 等 **v0.4.0** 发布后从发布页下载（未签名）：<https://github.com/UlyssesLeoLee/IME1.0/releases>
+   - 手上没有这个安装包 ⇒ 从发布页下载 **v0.4.0**（2026-12-31，预发布，未签名）：<https://github.com/UlyssesLeoLee/IME1.0/releases/tag/v0.4.0>
      ⇒ 下载下来**先对着看**：文件应是 `ProgrammingIME-0.4.0-win-x64-setup.exe`，字节数与
      sha256 都要和上面一致（发布页上还有同名 `.sha256`，可以直接对）；
      **对不上就别装**。
