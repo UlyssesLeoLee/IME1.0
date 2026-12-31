@@ -1,6 +1,6 @@
 # The red-green check of 2026-12-31T02:45:46.392Z
 # all 77 mutations of the implementation were checked in this round; every one of them is restored right after it is applied.
-# commit fbdfd6a plus the dictionary noise filter and the baseline check of mutation-check.js (not committed when the round ran), run in four shards (--only) at the same time, each in a clone, a build directory and a temporary folder of its own; this file is the merge of the four reports.
+# commit 6b033848d4117871a9a84cec88dc3c353c979da3 (the round ran on these sources just before they were committed), run in four shards (--only) at the same time, each in a clone, a build directory and a temporary folder of its own; this file is the merge of the four reports.
 # every shard first ran its suites on the untouched code (the BASELINE check): pime-tsf, pime-core and the four JavaScript suites were green.
 CAUGHT nema-tab [D-90~D-92（多 Agent 演示的 .NEMA 口径）] a domain header needs a real tab (a space is not one)
 CAUGHT nema-revision-zero [D-92（修订号）] the revision of a domain is a positive integer

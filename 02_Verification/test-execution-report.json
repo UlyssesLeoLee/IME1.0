@@ -1,18 +1,19 @@
 {
  "summary": {
-  "generated": "2026-11-27T22:47:49.545Z",
-  "node": "v24.19.0",
+  "source": "commit 640de193af7b45499cff1f5d509d22857ae1d161",
+  "generated": "2026-12-31T15:58:18.255Z",
+  "node": "v22.19.0",
   "js": {
-   "total": 357,
-   "pass": 357
+   "total": 378,
+   "pass": 378
   },
   "rust": {
-   "total": 464,
-   "pass": 464
+   "total": 480,
+   "pass": 480
   },
   "tsf": {
-   "total": 412,
-   "pass": 412
+   "total": 445,
+   "pass": 445
   },
   "uat": {
    "total": 59,
@@ -39,8 +40,8 @@
    }
   },
   "extras": {
-   "total": 250,
-   "pass": 250
+   "total": 260,
+   "pass": 260
   }
  },
  "rows": [
@@ -191,10 +192,19 @@
    "title": "Tab/Enter/数字键不默认吞键",
    "status": "PASS",
    "via": [
+    "js",
     "rust",
     "tsf"
    ],
    "tests": [
+    "js: UT-009 / IT-006 / ST-031 / SCR-01 mock project activates all 7 languages + plugin language and Ctrl+F1/Ctrl+F2 keys cleanly",
+    "UT-009 / IT-006 / ST-031 / SCR-01 mock project activates all 7 languages + plugin language and Ctrl+F1/Ctrl+F2 keys cleanly",
+    "js: SEC-48 / UT-009 hostile .vscode/settings.json overrides cannot hijack providers, scenarios or coreExecutable",
+    "SEC-48 / UT-009 hostile .vscode/settings.json overrides cannot hijack providers, scenarios or coreExecutable",
+    "js: UT-009 / API-02 mock project Rust core session uses identical code-input predictions when PIME_CORE_EXE is present",
+    "UT-009 / API-02 mock project Rust core session uses identical code-input predictions when PIME_CORE_EXE is present",
+    "js: UT-009 / UT-020 / UT-064 code input: inline completion, QuickPick insertion, and Direct fallback work end-to-end",
+    "UT-009 / UT-020 / UT-064 code input: inline completion, QuickPick insertion, and Direct fallback work end-to-end",
     "rust: input::tests::ut_009_capture_without_candidates_consumes_nothing",
     "input::tests::ut_009_capture_without_candidates_consumes_nothing",
     "rust: input::tests::ut_009_reserved_keys_are_consumed_only_in_enabled_candidate_mode",
@@ -351,6 +361,8 @@
     "js"
    ],
    "tests": [
+    "js: UT-009 / UT-020 / UT-064 code input: inline completion, QuickPick insertion, and Direct fallback work end-to-end",
+    "UT-009 / UT-020 / UT-064 code input: inline completion, QuickPick insertion, and Direct fallback work end-to-end",
     "js: UT-020 PowerShell candidates are plain text only (never executed)",
     "UT-020 PowerShell candidates are plain text only (never executed)",
     "js: UT-065 / UT-020 / UT-076 static: pure modules cannot execute anything",
@@ -448,10 +460,10 @@
    "tests": [
     "js: UT-026 UTF-16 positions never split surrogate pairs or CRLF; out of range is rejected",
     "UT-026 UTF-16 positions never split surrogate pairs or CRLF; out of range is rejected",
-    "rust: textrange::tests::ut_026_crlf_is_not_split",
-    "textrange::tests::ut_026_crlf_is_not_split",
     "rust: textrange::tests::ut_026_offset_round_trip",
     "textrange::tests::ut_026_offset_round_trip",
+    "rust: textrange::tests::ut_026_crlf_is_not_split",
+    "textrange::tests::ut_026_crlf_is_not_split",
     "rust: textrange::tests::ut_026_out_of_range_is_rejected",
     "textrange::tests::ut_026_out_of_range_is_rejected",
     "rust: textrange::tests::ut_026_positions_never_split_surrogates",
@@ -643,7 +655,9 @@
     "js: UT-036 / IT-020 / ST-041 provider and network errors map to precise codes; 429 pauses AI",
     "UT-036 / IT-020 / ST-041 provider and network errors map to precise codes; 429 pauses AI",
     "js: AI engine: a rate limit pauses AI in both engines and the retry-after header is honoured (UT-036)",
-    "AI engine: a rate limit pauses AI in both engines and the retry-after header is honoured (UT-036)"
+    "AI engine: a rate limit pauses AI in both engines and the retry-after header is honoured (UT-036)",
+    "js: UT-036 / API-01 loopback HTTPS mock provider exercises Responses, Chat, Anthropic, 429 Retry-After, chunked stream, and >4 MiB cap",
+    "UT-036 / API-01 loopback HTTPS mock provider exercises Responses, Chat, Anthropic, 429 Retry-After, chunked stream, and >4 MiB cap"
    ],
    "failed": [],
    "reason": ""
@@ -848,6 +862,8 @@
    "tests": [
     "js: UT-048 overlapping edits are rejected; disjoint hunk selections build a reviewable result",
     "UT-048 overlapping edits are rejected; disjoint hunk selections build a reviewable result",
+    "js: UT-048 / UT-054 / ANN-87 F1 applyInsert fails closed when document is hidden and previews clear on closeSession",
+    "UT-048 / UT-054 / ANN-87 F1 applyInsert fails closed when document is hidden and previews clear on closeSession",
     "rust: edit::transaction::tests::ut_048_overlapping_edits_are_rejected_disjoint_edits_build_a_reviewable_result",
     "edit::transaction::tests::ut_048_overlapping_edits_are_rejected_disjoint_edits_build_a_reviewable_result"
    ],
@@ -951,10 +967,14 @@
    "tests": [
     "js: UT-054 / UT-076 / IT-047 / ST-042 model output is data: unknown keys and tool calls are ignored, never executed",
     "UT-054 / UT-076 / IT-047 / ST-042 model output is data: unknown keys and tool calls are ignored, never executed",
+    "js: UT-070 / UT-054 readBoundedResponse cancels oversized streams early and decodes chunked UTF-8 cleanly",
+    "UT-070 / UT-054 readBoundedResponse cancels oversized streams early and decodes chunked UTF-8 cleanly",
     "js: UT-054 / IT-036 / ST-030 only the current file can be changed",
     "UT-054 / IT-036 / ST-030 only the current file can be changed",
     "js: AI engine: prompts and model output validation are identical in both engines (UT-054/076, IT-021)",
     "AI engine: prompts and model output validation are identical in both engines (UT-054/076, IT-021)",
+    "js: UT-048 / UT-054 / ANN-87 F1 applyInsert fails closed when document is hidden and previews clear on closeSession",
+    "UT-048 / UT-054 / ANN-87 F1 applyInsert fails closed when document is hidden and previews clear on closeSession",
     "rust: ai::tests::ut_054_model_output_is_data_unknown_keys_are_ignored",
     "ai::tests::ut_054_model_output_is_data_unknown_keys_are_ignored",
     "rust: edit::transaction::tests::ut_054_it_036_st_030_only_the_current_file_can_be_changed",
@@ -1100,8 +1120,14 @@
    "tests": [
     "js: UT-062 / IT-040 / ST-036 secrets are blocked or redacted before any byte leaves",
     "UT-062 / IT-040 / ST-036 secrets are blocked or redacted before any byte leaves",
+    "js: UT-062 secrets.redactRanges and clampWithoutSplittingMarker handle multi-line secrets, adjacent markers, partial spans, maxLen and startIndex",
+    "UT-062 secrets.redactRanges and clampWithoutSplittingMarker handle multi-line secrets, adjacent markers, partial spans, maxLen and startIndex",
     "js: AI engine: redaction keeps the originals in the engine and restores a reply exactly; a shared set behaves as in the reference (UT-062)",
     "AI engine: redaction keeps the originals in the engine and restores a reply exactly; a shared set behaves as in the reference (UT-062)",
+    "js: AI engine: privacy.redactRanges maps spans identically in both engines (UT-062)",
+    "AI engine: privacy.redactRanges maps spans identically in both engines (UT-062)",
+    "js: UT-062 / ANN-86 F1 full and insert redact selectionText (including partial and >4000 boundary spans) and intent cleanly",
+    "UT-062 / ANN-86 F1 full and insert redact selectionText (including partial and >4000 boundary spans) and intent cleanly",
     "rust: secrets::tests::ut_062_env_files_are_sensitive_by_name",
     "secrets::tests::ut_062_env_files_are_sensitive_by_name",
     "rust: secrets::tests::ut_062_mixed_secret_content_is_blocked_without_echoing_values",
@@ -1138,14 +1164,18 @@
    "tests": [
     "js: UT-064 / UT-067 / IT-004 / ST-037 a failing core means Direct within the 2 s target; JS candidates keep flowing",
     "UT-064 / UT-067 / IT-004 / ST-037 a failing core means Direct within the 2 s target; JS candidates keep flowing",
+    "js: UT-064 / UT-067 CoreProcess stops cleanly on oversized stdout chunks or lines without OOM",
+    "UT-064 / UT-067 CoreProcess stops cleanly on oversized stdout chunks or lines without OOM",
+    "js: UT-009 / UT-020 / UT-064 code input: inline completion, QuickPick insertion, and Direct fallback work end-to-end",
+    "UT-009 / UT-020 / UT-064 code input: inline completion, QuickPick insertion, and Direct fallback work end-to-end",
     "rust: input::tests::ut_064_a_failure_while_candidates_show_hides_the_window",
     "input::tests::ut_064_a_failure_while_candidates_show_hides_the_window",
     "rust: input::tests::ut_064_failure_while_composing_ends_the_owned_composition_without_writing",
     "input::tests::ut_064_failure_while_composing_ends_the_owned_composition_without_writing",
-    "rust: input::tests::ut_064_core_failures_degrade_to_pass_through_without_propagating",
-    "input::tests::ut_064_core_failures_degrade_to_pass_through_without_propagating",
     "rust: input::tests::ut_064_recovery_bumps_the_profile_epoch_and_refreshes",
-    "input::tests::ut_064_recovery_bumps_the_profile_epoch_and_refreshes"
+    "input::tests::ut_064_recovery_bumps_the_profile_epoch_and_refreshes",
+    "rust: input::tests::ut_064_core_failures_degrade_to_pass_through_without_propagating",
+    "input::tests::ut_064_core_failures_degrade_to_pass_through_without_propagating"
    ],
    "failed": [],
    "reason": ""
@@ -1158,6 +1188,8 @@
     "js"
    ],
    "tests": [
+    "js: UT-065 / UT-074 application-scoped settings ignore workspaceValue and both engines refuse non-absolute binaries",
+    "UT-065 / UT-074 application-scoped settings ignore workspaceValue and both engines refuse non-absolute binaries",
     "js: UT-065 / UT-020 / UT-076 static: pure modules cannot execute anything",
     "UT-065 / UT-020 / UT-076 static: pure modules cannot execute anything"
    ],
@@ -1189,6 +1221,8 @@
    "tests": [
     "js: UT-064 / UT-067 / IT-004 / ST-037 a failing core means Direct within the 2 s target; JS candidates keep flowing",
     "UT-064 / UT-067 / IT-004 / ST-037 a failing core means Direct within the 2 s target; JS candidates keep flowing",
+    "js: UT-064 / UT-067 CoreProcess stops cleanly on oversized stdout chunks or lines without OOM",
+    "UT-064 / UT-067 CoreProcess stops cleanly on oversized stdout chunks or lines without OOM",
     "rust: input::tests::ut_067_an_answered_request_never_triggers_the_watchdog",
     "input::tests::ut_067_an_answered_request_never_triggers_the_watchdog",
     "rust: input::tests::ut_067_direct_is_in_force_within_two_seconds_on_a_virtual_clock",
@@ -1238,6 +1272,8 @@
    "tests": [
     "js: UT-070 / IT-045 a slow provider is cancelled by timeout or by the user and nothing else happens",
     "UT-070 / IT-045 a slow provider is cancelled by timeout or by the user and nothing else happens",
+    "js: UT-070 / UT-054 readBoundedResponse cancels oversized streams early and decodes chunked UTF-8 cleanly",
+    "UT-070 / UT-054 readBoundedResponse cancels oversized streams early and decodes chunked UTF-8 cleanly",
     "js: AI engine: a slow provider is cancelled by timeout or by the user in both engines (UT-070)",
     "AI engine: a slow provider is cancelled by timeout or by the user in both engines (UT-070)"
    ],
@@ -1307,7 +1343,9 @@
     "js: UT-031 / UT-074 / IT-016 the API key never appears in settings, exports, diagnostics or errors",
     "UT-031 / UT-074 / IT-016 the API key never appears in settings, exports, diagnostics or errors",
     "js: UT-074 static: nothing in the source writes a key to settings, files or logs",
-    "UT-074 static: nothing in the source writes a key to settings, files or logs"
+    "UT-074 static: nothing in the source writes a key to settings, files or logs",
+    "js: UT-065 / UT-074 application-scoped settings ignore workspaceValue and both engines refuse non-absolute binaries",
+    "UT-065 / UT-074 application-scoped settings ignore workspaceValue and both engines refuse non-absolute binaries"
    ],
    "failed": [],
    "reason": ""
@@ -1426,9 +1464,12 @@
    "title": "规则候选到悬浮窗展示",
    "status": "PASS",
    "via": [
+    "js",
     "uat"
    ],
    "tests": [
+    "js: UT-009 / IT-006 / ST-031 / SCR-01 mock project activates all 7 languages + plugin language and Ctrl+F1/Ctrl+F2 keys cleanly",
+    "UT-009 / IT-006 / ST-031 / SCR-01 mock project activates all 7 languages + plugin language and Ctrl+F1/Ctrl+F2 keys cleanly",
     "uat: UAT-56",
     "UAT-56"
    ],
@@ -1530,9 +1571,13 @@
    "title": "TSF L1 与 Bridge L3 权限区别",
    "status": "PASS",
    "via": [
+    "js",
     "tsf"
    ],
-   "tests": [],
+   "tests": [
+    "js: IT-013 / ST-022 / ST-026 / ST-029 L1-vs-L3 grants, cross-file block, UTF-16/CRLF Unicode insert, and malformed AI block",
+    "IT-013 / ST-022 / ST-026 / ST-029 L1-vs-L3 grants, cross-file block, UTF-16/CRLF Unicode insert, and malformed AI block"
+   ],
    "failed": [],
    "reason": ""
   },
@@ -2006,9 +2051,12 @@
    "title": "Assembly 与 Machine Code 输出不执行",
    "status": "PASS",
    "via": [
+    "js",
     "uat"
    ],
    "tests": [
+    "js: IT-043 / ST-009 PowerShell, Assembly and Machine Code generate text/hex with ZERO process execution",
+    "IT-043 / ST-009 PowerShell, Assembly and Machine Code generate text/hex with ZERO process execution",
     "uat: UAT-59",
     "UAT-59"
    ],
@@ -2163,9 +2211,12 @@
    "title": "Rust/TypeScript/Python 语法上下文",
    "status": "PASS",
    "via": [
+    "js",
     "uat"
    ],
    "tests": [
+    "js: ST-008 / ST-011 syntax context bounds and 4 dialect switches across mock workspace",
+    "ST-008 / ST-011 syntax context bounds and 4 dialect switches across mock workspace",
     "uat: UAT-57",
     "UAT-57"
    ],
@@ -2177,9 +2228,12 @@
    "title": "PowerShell 与机器码不执行",
    "status": "PASS",
    "via": [
+    "js",
     "uat"
    ],
    "tests": [
+    "js: IT-043 / ST-009 PowerShell, Assembly and Machine Code generate text/hex with ZERO process execution",
+    "IT-043 / ST-009 PowerShell, Assembly and Machine Code generate text/hex with ZERO process execution",
     "uat: UAT-60",
     "UAT-60"
    ],
@@ -2213,6 +2267,8 @@
    "tests": [
     "js: UT-016 / IT-012 / ST-011 dialects: rules of another standard are not offered, invalid syntax is flagged",
     "UT-016 / IT-012 / ST-011 dialects: rules of another standard are not offered, invalid syntax is flagged",
+    "js: ST-008 / ST-011 syntax context bounds and 4 dialect switches across mock workspace",
+    "ST-008 / ST-011 syntax context bounds and 4 dialect switches across mock workspace",
     "js: UT-022 / ST-011 assembly dialect: Intel and AT&T are never silently mixed",
     "UT-022 / ST-011 assembly dialect: Intel and AT&T are never silently mixed",
     "rust: predict::tests::st_011_unsupported_dialect_is_explained_not_guessed",
@@ -2388,6 +2444,8 @@
    "tests": [
     "js: UT-042 / IT-025 / ST-022 without full context a whole-file or cross-file proposal is not applicable",
     "UT-042 / IT-025 / ST-022 without full context a whole-file or cross-file proposal is not applicable",
+    "js: IT-013 / ST-022 / ST-026 / ST-029 L1-vs-L3 grants, cross-file block, UTF-16/CRLF Unicode insert, and malformed AI block",
+    "IT-013 / ST-022 / ST-026 / ST-029 L1-vs-L3 grants, cross-file block, UTF-16/CRLF Unicode insert, and malformed AI block",
     "rust: ai::tests::st_022_crlf_is_restored_and_cross_file_plans_keep_only_the_current_file",
     "ai::tests::st_022_crlf_is_restored_and_cross_file_plans_keep_only_the_current_file"
    ],
@@ -2444,9 +2502,12 @@
    "title": "当前位置插入/替换 Unicode",
    "status": "PASS",
    "via": [
+    "js",
     "uat"
    ],
    "tests": [
+    "js: IT-013 / ST-022 / ST-026 / ST-029 L1-vs-L3 grants, cross-file block, UTF-16/CRLF Unicode insert, and malformed AI block",
+    "IT-013 / ST-022 / ST-026 / ST-029 L1-vs-L3 grants, cross-file block, UTF-16/CRLF Unicode insert, and malformed AI block",
     "uat: UAT-61",
     "UAT-61",
     "uat: UAT-63",
@@ -2491,9 +2552,12 @@
    "title": "语法错误醒目标示且不上机执行",
    "status": "PASS",
    "via": [
+    "js",
     "uat"
    ],
    "tests": [
+    "js: IT-013 / ST-022 / ST-026 / ST-029 L1-vs-L3 grants, cross-file block, UTF-16/CRLF Unicode insert, and malformed AI block",
+    "IT-013 / ST-022 / ST-026 / ST-029 L1-vs-L3 grants, cross-file block, UTF-16/CRLF Unicode insert, and malformed AI block",
     "uat: UAT-62",
     "UAT-62"
    ],
@@ -2509,7 +2573,9 @@
    ],
    "tests": [
     "js: UT-054 / IT-036 / ST-030 only the current file can be changed",
-    "UT-054 / IT-036 / ST-030 only the current file can be changed"
+    "UT-054 / IT-036 / ST-030 only the current file can be changed",
+    "js: ST-030 / SEC-44 / SEC-45 secret files in mock project lock status bar and sibling symbol index excludes them",
+    "ST-030 / SEC-44 / SEC-45 secret files in mock project lock status bar and sibling symbol index excludes them"
    ],
    "failed": [],
    "reason": ""
@@ -2519,9 +2585,12 @@
    "title": "悬浮下拉七语言 UI",
    "status": "PASS",
    "via": [
+    "js",
     "uat"
    ],
    "tests": [
+    "js: UT-009 / IT-006 / ST-031 / SCR-01 mock project activates all 7 languages + plugin language and Ctrl+F1/Ctrl+F2 keys cleanly",
+    "UT-009 / IT-006 / ST-031 / SCR-01 mock project activates all 7 languages + plugin language and Ctrl+F1/Ctrl+F2 keys cleanly",
     "uat: UAT-58",
     "UAT-58"
    ],
@@ -3186,12 +3255,6 @@
    "ok": true
   },
   {
-   "id": "ANN-39b",
-   "kind": "JS",
-   "title": "ANN-39b Python samples: ast.parse and the AST are identical with a comment above every anchorable line (skipped without py)",
-   "ok": true
-  },
-  {
    "id": "ANN-40",
    "kind": "JS",
    "title": "ANN-40",
@@ -3366,6 +3429,12 @@
    "ok": true
   },
   {
+   "id": "ANN-66b",
+   "kind": "JS",
+   "title": "ANN-66b redaction covers user intent in F1 annotate requests and honors sensitivityGate choices",
+   "ok": true
+  },
+  {
    "id": "ANN-67",
    "kind": "JS",
    "title": "ANN-67 redaction that changes the number of lines is refused before anything is sent",
@@ -3500,7 +3569,19 @@
   {
    "id": "ANN-86",
    "kind": "JS",
+   "title": "UT-062 / ANN-86 F1 full and insert redact selectionText (including partial and >4000 boundary spans) and intent cleanly",
+   "ok": true
+  },
+  {
+   "id": "ANN-86",
+   "kind": "JS",
    "title": "ANN-86 F1 opens on the Whole file tab when the annotate tab is unavailable only because of the language or an empty document and AI is otherwise available",
+   "ok": true
+  },
+  {
+   "id": "ANN-87",
+   "kind": "JS",
+   "title": "UT-048 / UT-054 / ANN-87 F1 applyInsert fails closed when document is hidden and previews clear on closeSession",
    "ok": true
   },
   {
@@ -3513,6 +3594,18 @@
    "id": "API-01",
    "kind": "JS",
    "title": "AI engine: the same request goes out and the same result or error comes back in both engines (UT-033/035/036, API-01)",
+   "ok": true
+  },
+  {
+   "id": "API-01",
+   "kind": "JS",
+   "title": "UT-036 / API-01 loopback HTTPS mock provider exercises Responses, Chat, Anthropic, 429 Retry-After, chunked stream, and >4 MiB cap",
+   "ok": true
+  },
+  {
+   "id": "API-02",
+   "kind": "JS",
+   "title": "UT-009 / API-02 mock project Rust core session uses identical code-input predictions when PIME_CORE_EXE is present",
    "ok": true
   },
   {
@@ -3843,6 +3936,24 @@
    "id": "PRM-45",
    "kind": "UAT",
    "title": "UAT-41",
+   "ok": true
+  },
+  {
+   "id": "SCR-01",
+   "kind": "JS",
+   "title": "UT-009 / IT-006 / ST-031 / SCR-01 mock project activates all 7 languages + plugin language and Ctrl+F1/Ctrl+F2 keys cleanly",
+   "ok": true
+  },
+  {
+   "id": "SCR-01",
+   "kind": "JS",
+   "title": "SCR-01 the status bar model renders exactly what the extension rendered inline, in every state and locale",
+   "ok": true
+  },
+  {
+   "id": "SCR-01",
+   "kind": "JS",
+   "title": "SCR-01 the status menu lists the actions in order; the AI item names the action and is English in every locale",
    "ok": true
   },
   {
@@ -4190,7 +4301,19 @@
   {
    "id": "SEC-44",
    "kind": "JS",
+   "title": "ST-030 / SEC-44 / SEC-45 secret files in mock project lock status bar and sibling symbol index excludes them",
+   "ok": true
+  },
+  {
+   "id": "SEC-44",
+   "kind": "JS",
    "title": "SEC-44 directorySymbols: a secret-class sibling is never read (open in the editor or not, any engine answer), a symlink stays excluded, and a folder behind a link is judged by where it really is",
+   "ok": true
+  },
+  {
+   "id": "SEC-45",
+   "kind": "JS",
+   "title": "ST-030 / SEC-44 / SEC-45 secret files in mock project lock status bar and sibling symbol index excludes them",
    "ok": true
   },
   {
@@ -4203,6 +4326,12 @@
    "id": "SEC-46",
    "kind": "JS",
    "title": "SEC-46 manifest and texts: the command and the setting exist, every text exists in three locales with the same placeholders, no setting switches the gate off",
+   "ok": true
+  },
+  {
+   "id": "SEC-48",
+   "kind": "JS",
+   "title": "SEC-48 / UT-009 hostile .vscode/settings.json overrides cannot hijack providers, scenarios or coreExecutable",
    "ok": true
   }
  ]

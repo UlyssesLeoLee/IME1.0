@@ -2,11 +2,11 @@
   "config": {
     "argv": [
       "C:\\Program Files\\nodejs\\node.exe",
-      "E:\\IME1.0\\01_Source\\tests\\uat\\node_modules\\playwright\\cli.js",
+      "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\node_modules\\playwright\\cli.js",
       "test"
     ],
-    "configFile": "E:\\IME1.0\\01_Source\\tests\\uat\\playwright.config.js",
-    "rootDir": "E:/IME1.0/01_Source/tests/uat/tests",
+    "configFile": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\playwright.config.js",
+    "rootDir": "F:/pime-gate/m5/01_Source/tests/uat/tests",
     "failOnFlakyTests": false,
     "forbidOnly": false,
     "fullyParallel": false,
@@ -17,20 +17,22 @@
     "grepInvert": null,
     "maxFailures": 0,
     "metadata": {
+      "source": "commit 640de193af7b45499cff1f5d509d22857ae1d161",
       "actualWorkers": 1
     },
     "preserveOutput": "always",
     "projects": [
       {
-        "outputDir": "E:/IME1.0/02_Verification/uat/artifacts",
+        "outputDir": "F:/pime-gate/uat-js/artifacts",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
+          "source": "commit 640de193af7b45499cff1f5d509d22857ae1d161",
           "actualWorkers": 1
         },
         "id": "",
         "name": "",
-        "testDir": "E:/IME1.0/01_Source/tests/uat/tests",
+        "testDir": "F:/pime-gate/m5/01_Source/tests/uat/tests",
         "testIgnore": [],
         "testMatch": [
           "**/*.@(spec|test).?(c|m)[jt]s?(x)"
@@ -42,19 +44,22 @@
       {
         "grep": {},
         "grepInvert": null,
-        "outputDir": "E:\\IME1.0\\02_Verification\\uat\\artifacts",
+        "outputDir": "F:\\pime-gate\\uat-js\\artifacts",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
+          "source": "commit 640de193af7b45499cff1f5d509d22857ae1d161",
           "actualWorkers": 1
         },
         "name": "",
-        "testDir": "E:\\IME1.0\\01_Source\\tests\\uat\\tests",
-        "snapshotDir": "E:\\IME1.0\\01_Source\\tests\\uat\\tests",
+        "testDir": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests",
+        "snapshotDir": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests",
         "testIgnore": [],
         "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
         "timeout": 120000,
-        "use": {},
+        "use": {
+          "actionTimeout": 15000
+        },
         "dependencies": [],
         "ignoreSnapshots": false,
         "__projectId": ""
@@ -69,7 +74,7 @@
       [
         "json",
         {
-          "outputFile": "E:\\IME1.0\\02_Verification\\uat\\uat-results.json"
+          "outputFile": "F:\\pime-gate\\uat-js\\uat-results.json"
         }
       ]
     ],
@@ -103,7 +108,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -117,17 +122,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1079,
+                  "duration": 1257,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:52:56.353Z",
+                  "startTime": "2026-12-31T15:24:56.066Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -155,7 +160,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -169,17 +174,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 6601,
+                  "duration": 9229,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:52:59.753Z",
+                  "startTime": "2026-12-31T15:25:22.753Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -207,7 +212,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -221,17 +226,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 6412,
+                  "duration": 4654,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:53:06.365Z",
+                  "startTime": "2026-12-31T15:25:31.990Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -259,7 +264,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -273,17 +278,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4839,
+                  "duration": 3879,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:53:12.792Z",
+                  "startTime": "2026-12-31T15:25:36.651Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -311,7 +316,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -325,17 +330,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 16822,
+                  "duration": 13627,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:53:17.644Z",
+                  "startTime": "2026-12-31T15:25:40.537Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -363,7 +368,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -377,17 +382,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 7643,
+                  "duration": 5509,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:53:34.479Z",
+                  "startTime": "2026-12-31T15:25:54.170Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -415,7 +420,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -429,17 +434,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 5580,
+                  "duration": 4138,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:53:42.134Z",
+                  "startTime": "2026-12-31T15:25:59.685Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -467,7 +472,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -481,17 +486,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4235,
+                  "duration": 5630,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:53:47.722Z",
+                  "startTime": "2026-12-31T15:26:03.829Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -527,7 +532,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -541,17 +546,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 8962,
+                  "duration": 9656,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:53:53.185Z",
+                  "startTime": "2026-12-31T15:26:16.382Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -579,7 +584,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -593,17 +598,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4478,
+                  "duration": 3904,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:54:08.073Z",
+                  "startTime": "2026-12-31T15:26:43.846Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -631,7 +636,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -645,17 +650,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3298,
+                  "duration": 2896,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:54:12.562Z",
+                  "startTime": "2026-12-31T15:26:47.757Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -683,7 +688,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -697,17 +702,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 8846,
+                  "duration": 9151,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:54:15.873Z",
+                  "startTime": "2026-12-31T15:26:50.661Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -735,7 +740,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -749,17 +754,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3051,
+                  "duration": 3040,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:54:24.733Z",
+                  "startTime": "2026-12-31T15:26:59.820Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -787,7 +792,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -801,17 +806,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 7119,
+                  "duration": 6725,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:54:27.798Z",
+                  "startTime": "2026-12-31T15:27:02.869Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -839,7 +844,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -853,17 +858,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4464,
+                  "duration": 4315,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:54:34.931Z",
+                  "startTime": "2026-12-31T15:27:09.601Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -891,7 +896,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -905,17 +910,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3517,
+                  "duration": 3380,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:54:39.413Z",
+                  "startTime": "2026-12-31T15:27:13.923Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -943,7 +948,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -957,17 +962,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 5875,
+                  "duration": 20281,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:54:42.941Z",
+                  "startTime": "2026-12-31T15:27:17.311Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -995,7 +1000,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -1009,17 +1014,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 5615,
+                  "duration": 5338,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:54:48.827Z",
+                  "startTime": "2026-12-31T15:27:37.600Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -1055,7 +1060,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\03-policy.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\03-policy.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -1069,17 +1074,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 16177,
+                  "duration": 39913,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:54:55.709Z",
+                  "startTime": "2026-12-31T15:27:49.824Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\03-policy.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\03-policy.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -1107,7 +1112,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\03-policy.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\03-policy.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -1121,17 +1126,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 19315,
+                  "duration": 41048,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:55:11.897Z",
+                  "startTime": "2026-12-31T15:28:29.745Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\03-policy.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\03-policy.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -1159,7 +1164,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\03-policy.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\03-policy.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -1173,17 +1178,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 9608,
+                  "duration": 32043,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:55:31.221Z",
+                  "startTime": "2026-12-31T15:29:10.803Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\03-policy.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\03-policy.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -1211,7 +1216,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\03-policy.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\03-policy.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -1225,17 +1230,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 14291,
+                  "duration": 48651,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:55:40.838Z",
+                  "startTime": "2026-12-31T15:29:42.854Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\03-policy.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\03-policy.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -1263,7 +1268,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\03-policy.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\03-policy.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -1277,17 +1282,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 12780,
+                  "duration": 53187,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:55:55.138Z",
+                  "startTime": "2026-12-31T15:30:31.513Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\03-policy.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\03-policy.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -1315,7 +1320,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\03-policy.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\03-policy.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -1329,17 +1334,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 17900,
+                  "duration": 62869,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:56:07.924Z",
+                  "startTime": "2026-12-31T15:31:24.735Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\03-policy.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\03-policy.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -1375,7 +1380,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\04-annotate.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\04-annotate.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -1389,17 +1394,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4547,
+                  "duration": 5545,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:56:25.834Z",
+                  "startTime": "2026-12-31T15:32:27.629Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\04-annotate.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\04-annotate.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -1427,7 +1432,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\04-annotate.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\04-annotate.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -1441,17 +1446,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 9188,
+                  "duration": 10600,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:56:32.588Z",
+                  "startTime": "2026-12-31T15:33:07.887Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\04-annotate.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\04-annotate.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -1479,7 +1484,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\04-annotate.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\04-annotate.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -1493,17 +1498,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4926,
+                  "duration": 4565,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:56:41.790Z",
+                  "startTime": "2026-12-31T15:33:18.496Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\04-annotate.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\04-annotate.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -1531,7 +1536,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\04-annotate.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\04-annotate.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -1545,17 +1550,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 14770,
+                  "duration": 14551,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:56:46.726Z",
+                  "startTime": "2026-12-31T15:33:23.071Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\04-annotate.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\04-annotate.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -1583,7 +1588,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\04-annotate.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\04-annotate.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -1597,17 +1602,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4789,
+                  "duration": 4787,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:57:01.511Z",
+                  "startTime": "2026-12-31T15:33:37.635Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\04-annotate.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\04-annotate.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -1635,7 +1640,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\04-annotate.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\04-annotate.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -1649,17 +1654,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 7608,
+                  "duration": 7165,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:57:06.307Z",
+                  "startTime": "2026-12-31T15:33:42.433Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\04-annotate.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\04-annotate.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -1695,7 +1700,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\05-engine.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\05-engine.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -1709,17 +1714,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 8689,
+                  "duration": 42386,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:57:15.149Z",
+                  "startTime": "2026-12-31T15:33:57.710Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\05-engine.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\05-engine.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -1747,7 +1752,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\05-engine.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\05-engine.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -1756,7 +1761,7 @@
                   "type": "skip",
                   "description": "needs PIME_CORE_EXE (a built pime-core)",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\05-engine.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\05-engine.spec.js",
                     "line": 48,
                     "column": 8
                   }
@@ -1770,17 +1775,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "skipped",
-                  "duration": 0,
+                  "duration": 1,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:57:23.844Z",
+                  "startTime": "2026-12-31T15:34:40.104Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\05-engine.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\05-engine.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -1789,7 +1794,7 @@
                       "type": "skip",
                       "description": "needs PIME_CORE_EXE (a built pime-core)",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\05-engine.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\05-engine.spec.js",
                         "line": 48,
                         "column": 8
                       }
@@ -1825,7 +1830,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -1839,17 +1844,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3138,
+                  "duration": 11669,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:57:23.854Z",
+                  "startTime": "2026-12-31T15:34:40.175Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -1863,7 +1868,7 @@
           ],
           "id": "ee4201501cfc56e0f56e-7d2d4d9629aa6e6e6247",
           "file": "06-annotate-scope.spec.js",
-          "line": 79,
+          "line": 90,
           "column": 1
         },
         {
@@ -1877,7 +1882,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -1891,17 +1896,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 6763,
+                  "duration": 7175,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:57:29.331Z",
+                  "startTime": "2026-12-31T15:35:10.872Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -1915,7 +1920,7 @@
           ],
           "id": "ee4201501cfc56e0f56e-95a8602ddb0ad7081270",
           "file": "06-annotate-scope.spec.js",
-          "line": 90,
+          "line": 101,
           "column": 1
         },
         {
@@ -1929,7 +1934,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -1943,17 +1948,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4079,
+                  "duration": 4209,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:57:36.106Z",
+                  "startTime": "2026-12-31T15:35:18.056Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -1967,7 +1972,7 @@
           ],
           "id": "ee4201501cfc56e0f56e-033d10ccd1fed9570f66",
           "file": "06-annotate-scope.spec.js",
-          "line": 116,
+          "line": 127,
           "column": 1
         },
         {
@@ -1981,7 +1986,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -1995,17 +2000,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4064,
+                  "duration": 4020,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:57:40.195Z",
+                  "startTime": "2026-12-31T15:35:22.275Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -2019,7 +2024,7 @@
           ],
           "id": "ee4201501cfc56e0f56e-c5e37a8bb5904d6c7dda",
           "file": "06-annotate-scope.spec.js",
-          "line": 137,
+          "line": 148,
           "column": 1
         },
         {
@@ -2033,7 +2038,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -2047,17 +2052,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4548,
+                  "duration": 5613,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:57:44.270Z",
+                  "startTime": "2026-12-31T15:35:26.304Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -2071,7 +2076,7 @@
           ],
           "id": "ee4201501cfc56e0f56e-a084a6e0703dae971d59",
           "file": "06-annotate-scope.spec.js",
-          "line": 161,
+          "line": 172,
           "column": 1
         },
         {
@@ -2085,7 +2090,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -2099,17 +2104,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3879,
+                  "duration": 3887,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:57:48.825Z",
+                  "startTime": "2026-12-31T15:35:31.926Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -2123,7 +2128,7 @@
           ],
           "id": "ee4201501cfc56e0f56e-0d97038e48d1062f56e7",
           "file": "06-annotate-scope.spec.js",
-          "line": 183,
+          "line": 195,
           "column": 1
         },
         {
@@ -2137,7 +2142,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -2151,17 +2156,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4123,
+                  "duration": 4985,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:57:52.713Z",
+                  "startTime": "2026-12-31T15:35:35.821Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -2175,7 +2180,7 @@
           ],
           "id": "ee4201501cfc56e0f56e-5f3fe183852872be0a9b",
           "file": "06-annotate-scope.spec.js",
-          "line": 197,
+          "line": 209,
           "column": 1
         },
         {
@@ -2189,7 +2194,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -2203,17 +2208,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 9414,
+                  "duration": 9664,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:57:56.848Z",
+                  "startTime": "2026-12-31T15:35:40.817Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -2227,7 +2232,7 @@
           ],
           "id": "ee4201501cfc56e0f56e-df437bdf5c92e009af0e",
           "file": "06-annotate-scope.spec.js",
-          "line": 218,
+          "line": 230,
           "column": 1
         }
       ]
@@ -2249,7 +2254,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\07-secret-files.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\07-secret-files.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -2263,17 +2268,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 6265,
+                  "duration": 8283,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:58:07.604Z",
+                  "startTime": "2026-12-31T15:35:57.807Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\07-secret-files.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\07-secret-files.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -2301,7 +2306,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\07-secret-files.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\07-secret-files.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -2315,17 +2320,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 10148,
+                  "duration": 13573,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:58:16.305Z",
+                  "startTime": "2026-12-31T15:36:26.724Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\07-secret-files.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\07-secret-files.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -2353,7 +2358,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\07-secret-files.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\07-secret-files.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -2367,17 +2372,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 7311,
+                  "duration": 9825,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:58:26.465Z",
+                  "startTime": "2026-12-31T15:36:40.307Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\07-secret-files.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\07-secret-files.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -2405,7 +2410,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\07-secret-files.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\07-secret-files.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -2419,17 +2424,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 6672,
+                  "duration": 6902,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:58:33.787Z",
+                  "startTime": "2026-12-31T15:36:50.142Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\07-secret-files.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\07-secret-files.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -2457,7 +2462,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\07-secret-files.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\07-secret-files.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -2471,17 +2476,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3598,
+                  "duration": 5017,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:58:40.465Z",
+                  "startTime": "2026-12-31T15:36:57.052Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\07-secret-files.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\07-secret-files.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -2509,7 +2514,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\07-secret-files.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\07-secret-files.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -2523,17 +2528,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 8055,
+                  "duration": 8835,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:58:44.070Z",
+                  "startTime": "2026-12-31T15:37:02.078Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\07-secret-files.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\07-secret-files.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -2569,7 +2574,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\08-candidates-context.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\08-candidates-context.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -2583,17 +2588,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4692,
+                  "duration": 4326,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:58:53.500Z",
+                  "startTime": "2026-12-31T15:37:18.729Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\08-candidates-context.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\08-candidates-context.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -2621,7 +2626,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\08-candidates-context.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\08-candidates-context.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -2635,17 +2640,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 28906,
+                  "duration": 27765,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:59:00.364Z",
+                  "startTime": "2026-12-31T15:37:39.893Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\08-candidates-context.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\08-candidates-context.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -2673,7 +2678,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\08-candidates-context.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\08-candidates-context.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -2687,17 +2692,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 23933,
+                  "duration": 17334,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:59:29.277Z",
+                  "startTime": "2026-12-31T15:38:07.672Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\08-candidates-context.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\08-candidates-context.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -2733,7 +2738,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\08-safety-ai.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\08-safety-ai.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -2747,17 +2752,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 14371,
+                  "duration": 14896,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T12:59:54.399Z",
+                  "startTime": "2026-12-31T15:38:32.021Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\08-safety-ai.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\08-safety-ai.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -2785,7 +2790,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\08-safety-ai.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\08-safety-ai.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -2799,17 +2804,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 12870,
+                  "duration": 14435,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T13:00:11.064Z",
+                  "startTime": "2026-12-31T15:39:03.060Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\08-safety-ai.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\08-safety-ai.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -2837,7 +2842,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\08-safety-ai.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\08-safety-ai.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -2851,17 +2856,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 8581,
+                  "duration": 7552,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T13:00:23.946Z",
+                  "startTime": "2026-12-31T15:39:17.503Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\08-safety-ai.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\08-safety-ai.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -2889,7 +2894,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\08-safety-ai.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\08-safety-ai.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -2903,17 +2908,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 8330,
+                  "duration": 7340,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T13:00:32.534Z",
+                  "startTime": "2026-12-31T15:39:25.062Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\08-safety-ai.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\08-safety-ai.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -2941,7 +2946,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\08-safety-ai.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\08-safety-ai.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -2955,17 +2960,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 7758,
+                  "duration": 9026,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T13:00:40.871Z",
+                  "startTime": "2026-12-31T15:39:32.409Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\08-safety-ai.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\08-safety-ai.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -3001,7 +3006,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\f2-prompt.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\f2-prompt.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -3015,17 +3020,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4038,
+                  "duration": 6339,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T13:00:49.805Z",
+                  "startTime": "2026-12-31T15:39:48.448Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\f2-prompt.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\f2-prompt.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -3053,7 +3058,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\f2-prompt.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\f2-prompt.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -3067,17 +3072,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4064,
+                  "duration": 3876,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T13:00:59.751Z",
+                  "startTime": "2026-12-31T15:40:20.009Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\f2-prompt.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\f2-prompt.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -3105,7 +3110,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\f2-prompt.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\f2-prompt.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -3119,17 +3124,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 7493,
+                  "duration": 7570,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T13:01:03.828Z",
+                  "startTime": "2026-12-31T15:40:23.893Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\f2-prompt.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\f2-prompt.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -3157,7 +3162,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\f2-prompt.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\f2-prompt.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -3171,17 +3176,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 8439,
+                  "duration": 8747,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T13:01:11.330Z",
+                  "startTime": "2026-12-31T15:40:31.472Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\f2-prompt.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\f2-prompt.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -3209,7 +3214,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\f2-prompt.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\f2-prompt.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -3223,17 +3228,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3450,
+                  "duration": 7753,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T13:01:19.779Z",
+                  "startTime": "2026-12-31T15:40:40.228Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\f2-prompt.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\f2-prompt.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -3261,7 +3266,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\f2-prompt.spec.js",
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\f2-prompt.spec.js",
                     "line": 0,
                     "column": 0
                   }
@@ -3275,17 +3280,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 20763,
+                  "duration": 20890,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-18T13:01:23.239Z",
+                  "startTime": "2026-12-31T15:40:47.989Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "E:\\IME1.0\\01_Source\\tests\\uat\\tests\\f2-prompt.spec.js",
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\f2-prompt.spec.js",
                         "line": 0,
                         "column": 0
                       }
@@ -3307,8 +3312,8 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-11-18T12:52:55.964Z",
-    "duration": 529489.438,
+    "startTime": "2026-12-31T15:24:55.308Z",
+    "duration": 980853.5129999999,
     "expected": 59,
     "skipped": 1,
     "unexpected": 0,

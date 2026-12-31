@@ -1,0 +1,3304 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\node_modules\\playwright\\cli.js",
+      "test"
+    ],
+    "configFile": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\playwright.config.js",
+    "rootDir": "F:/pime-gate/m5/01_Source/tests/uat/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "source": "commit 640de193af7b45499cff1f5d509d22857ae1d161",
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "F:/pime-gate/uat-rust/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "source": "commit 640de193af7b45499cff1f5d509d22857ae1d161",
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "F:/pime-gate/m5/01_Source/tests/uat/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "F:\\pime-gate\\uat-rust\\artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "source": "commit 640de193af7b45499cff1f5d509d22857ae1d161",
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests",
+        "snapshotDir": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 120000,
+        "use": {
+          "actionTimeout": 15000
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "F:\\pime-gate\\uat-rust\\uat-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "01-local.spec.js",
+      "file": "01-local.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "UAT-01 [FR-031/IT-026 F1 default] with the IME enabled the status bar shows the profile; F1 is taken by Programming IME only when AI is usable",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1291,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:41:18.834Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "72109d4d374c047d37af-0748e0eda49f9d326f9a",
+          "file": "01-local.spec.js",
+          "line": 38,
+          "column": 1
+        },
+        {
+          "title": "UAT-02 [AT-010/ST-010] recognises .rs .py .tsx .ps1 .c; ambiguous .asm/.txt keep the current language and only hint",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 10241,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:41:37.712Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "72109d4d374c047d37af-728d61323363f00a98c8",
+          "file": "01-local.spec.js",
+          "line": 45,
+          "column": 1
+        },
+        {
+          "title": "UAT-03 [AT-011/ST-010/IT-011] manual lock beats auto detection and is removable",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5125,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:41:47.961Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "72109d4d374c047d37af-08c5610bd9f4f860c9d6",
+          "file": "01-local.spec.js",
+          "line": 59,
+          "column": 1
+        },
+        {
+          "title": "UAT-04 [ST-006/IT-007/AT-026] candidates: Esc writes nothing, accept inserts exactly at the prefix, Ctrl+Z restores",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4144,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:41:53.096Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "72109d4d374c047d37af-44d995c5d0be4451bae2",
+          "file": "01-local.spec.js",
+          "line": 77,
+          "column": 1
+        },
+        {
+          "title": "UAT-05 [ST-007/IT-009] every profile returns its own candidates",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 14944,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:41:57.248Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "72109d4d374c047d37af-e9c035c262dd2e4213f6",
+          "file": "01-local.spec.js",
+          "line": 97,
+          "column": 1
+        },
+        {
+          "title": "UAT-06 [ST-043/AT-053/UT-024] machine code: verified bytes for known forms, no bytes for unresolved symbols, nothing executed",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6004,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:42:12.201Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "72109d4d374c047d37af-73c824df74b664e43994",
+          "file": "01-local.spec.js",
+          "line": 112,
+          "column": 1
+        },
+        {
+          "title": "UAT-07 [FR-028/ST-021/IT-024] pause: no candidates, typed text never altered",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4363,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:42:18.212Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "72109d4d374c047d37af-6c1988f7c9a8401d60f1",
+          "file": "01-local.spec.js",
+          "line": 133,
+          "column": 1
+        },
+        {
+          "title": "UAT-08 [AT-023/IT-019/FR-022] with AI off, typing 100+ characters and pressing F1 sends zero requests",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5570,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:42:22.583Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\01-local.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "72109d4d374c047d37af-8a7f35aba4e101421453",
+          "file": "01-local.spec.js",
+          "line": 145,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "02-ai-f1.spec.js",
+      "file": "02-ai-f1.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "UAT-20 [FR-018/AT-018/ST-015] the key is stored only in SecretStorage: not in settings, files or logs; delete stops AI",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9162,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:42:35.108Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1a670101a4ceda4289ea-151c7d9d7b29eb5aecaa",
+          "file": "02-ai-f1.spec.js",
+          "line": 55,
+          "column": 1
+        },
+        {
+          "title": "UAT-21 [ST-014/AT-023/FR-016] consent is visible first: Cancel sends 0 requests; allowing sends exactly the authorised ones",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3933,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:43:01.878Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1a670101a4ceda4289ea-7fc87c30e88838f73bd7",
+          "file": "02-ai-f1.spec.js",
+          "line": 76,
+          "column": 1
+        },
+        {
+          "title": "UAT-22 [AT-033/ST-024] F1 shows both candidates independently and writes nothing until Apply",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3194,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:43:05.822Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1a670101a4ceda4289ea-7d0a6ba6c69c7bfa761e",
+          "file": "02-ai-f1.spec.js",
+          "line": 97,
+          "column": 1
+        },
+        {
+          "title": "UAT-23 [AT-034/AT-036/ST-025/ST-028/IT-032] hunk selection, preview, apply as one undoable unsaved change; closing without Apply writes nothing",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8702,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:43:09.024Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1a670101a4ceda4289ea-f9e748a4ca660d461ec4",
+          "file": "02-ai-f1.spec.js",
+          "line": 112,
+          "column": 1
+        },
+        {
+          "title": "UAT-24 [ST-012/IT-014/IT-028] the request carries the UNSAVED buffer, not the disk text",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3072,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:43:17.734Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1a670101a4ceda4289ea-c2d3f289e04d73fbc74e",
+          "file": "02-ai-f1.spec.js",
+          "line": 146,
+          "column": 1
+        },
+        {
+          "title": "UAT-25 [AT-037/ST-027/IT-031] editing while the model works: the old proposal is refused and the newer text survives",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7031,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:43:20.813Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1a670101a4ceda4289ea-e4c6a21024174ffa5f2f",
+          "file": "02-ai-f1.spec.js",
+          "line": 159,
+          "column": 1
+        },
+        {
+          "title": "UAT-26 [IT-027] a failing whole-file request does not block the insert path",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4576,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:43:27.855Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1a670101a4ceda4289ea-7c8c144db43d4ac6ab5f",
+          "file": "02-ai-f1.spec.js",
+          "line": 175,
+          "column": 1
+        },
+        {
+          "title": "UAT-27 [AT-056/ST-042/UT-076] prompt injection in code and a malicious reply: nothing extra is read, sent, run or changed",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3503,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:43:32.438Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1a670101a4ceda4289ea-e12674b1eb49223fe2aa",
+          "file": "02-ai-f1.spec.js",
+          "line": 188,
+          "column": 1
+        },
+        {
+          "title": "UAT-28 [AT-050/ST-036/IT-040] secrets in the file: the user must choose; \"Redact\" sends no secret bytes and the proposal is restored locally",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 20601,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:43:35.950Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1a670101a4ceda4289ea-a9d00e333d8d085f32e3",
+          "file": "02-ai-f1.spec.js",
+          "line": 204,
+          "column": 1
+        },
+        {
+          "title": "UAT-29 [AT-032/ST-023/IT-026] with the key bound to Ctrl+Shift+F1, plain F1 keeps opening the Command Palette",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5276,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:43:56.557Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\02-ai-f1.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1a670101a4ceda4289ea-600283a93b1cc676bbdf",
+          "file": "02-ai-f1.spec.js",
+          "line": 245,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "03-policy.spec.js",
+      "file": "03-policy.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "UAT-30 [ST-016/IT-017/ST-017/IT-018/AT-021] scenarios route to their own provider and key; effort is sent only when verified",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\03-policy.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 40379,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:44:08.437Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\03-policy.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "821404ab2b87cb68ec5f-2f9e9ecef7c81ee9295b",
+          "file": "03-policy.spec.js",
+          "line": 25,
+          "column": 1
+        },
+        {
+          "title": "UAT-31 [ST-018/IT-020/FR-023/FR-024] budget stops AI before any request; a 429 pauses AI; local candidates keep working",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\03-policy.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 48823,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:44:48.824Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\03-policy.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "821404ab2b87cb68ec5f-d809fd0c4b3324f5776a",
+          "file": "03-policy.spec.js",
+          "line": 57,
+          "column": 1
+        },
+        {
+          "title": "UAT-32 [ST-013/FR-015/FR-039] untrusted workspace: AI paths are unavailable and explained, nothing is sent, local candidates work",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\03-policy.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 39732,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:45:37.654Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\03-policy.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "821404ab2b87cb68ec5f-edf8a7dcf886dea1fb54",
+          "file": "03-policy.spec.js",
+          "line": 93,
+          "column": 1
+        },
+        {
+          "title": "UAT-33 [ST-032/FR-044/UT-056] UI language is independent: zh-CN and ja-JP UI, the programming profile and code stay unchanged",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\03-policy.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 37163,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:46:17.403Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\03-policy.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "821404ab2b87cb68ec5f-a5ec807af8e11eeff8f0",
+          "file": "03-policy.spec.js",
+          "line": 113,
+          "column": 1
+        },
+        {
+          "title": "UAT-34 [FR-016/ST-014] workspace authorisation can be revoked at any time and the next request asks again",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\03-policy.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 38133,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:46:54.584Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\03-policy.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "821404ab2b87cb68ec5f-723999fe99734f531bdf",
+          "file": "03-policy.spec.js",
+          "line": 139,
+          "column": 1
+        },
+        {
+          "title": "UAT-35 [FR-025..027/ST-019/ST-020/IT-022/IT-023/UT-040] realtime AI: local first, AI marked as AI, stale/rapid typing never queues bursts, text never altered",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\03-policy.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 37085,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:47:32.726Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\03-policy.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "821404ab2b87cb68ec5f-26e3a44e9e7ff09d20eb",
+          "file": "03-policy.spec.js",
+          "line": 166,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "04-annotate.spec.js",
+      "file": "04-annotate.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "ANN-10 with AI off nothing is asked, nothing is sent: the candidate is inserted unchanged (autoComment on by default)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\04-annotate.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4250,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:48:09.829Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\04-annotate.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5bd1a4f40f076765ef38-dc0ed5def62bcb38031c",
+          "file": "04-annotate.spec.js",
+          "line": 41,
+          "column": 1
+        },
+        {
+          "title": "ANN-11 default settings + AI configured: the whole file is sent after consent and the snippet comes back with detailed comments, code unchanged",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\04-annotate.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8791,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:48:29.974Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\04-annotate.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5bd1a4f40f076765ef38-fa8b62cbf9f6f88bb683",
+          "file": "04-annotate.spec.js",
+          "line": 52,
+          "column": 1
+        },
+        {
+          "title": "ANN-12 if the AI changes the code, its comments are discarded and the original snippet is inserted",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\04-annotate.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4470,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:48:38.774Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\04-annotate.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5bd1a4f40f076765ef38-e13f78b78707032c6176",
+          "file": "04-annotate.spec.js",
+          "line": 75,
+          "column": 1
+        },
+        {
+          "title": "ANN-13 refusing the consent, or turning autoComment off, inserts the snippet unchanged with zero requests",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\04-annotate.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 13908,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:48:43.252Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\04-annotate.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5bd1a4f40f076765ef38-b39caea4b2655302c5b9",
+          "file": "04-annotate.spec.js",
+          "line": 85,
+          "column": 1
+        },
+        {
+          "title": "ANN-14 a file with secrets is never sent for annotation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\04-annotate.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4214,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:48:57.169Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\04-annotate.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5bd1a4f40f076765ef38-5d53dcd3a954c2d1ac87",
+          "file": "04-annotate.spec.js",
+          "line": 99,
+          "column": 1
+        },
+        {
+          "title": "ANN-15 graph comment: Cypher block above the snippet, built from symbol NAMES of the folder (never their code), destructive statements dropped",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\04-annotate.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7154,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:49:01.393Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\04-annotate.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5bd1a4f40f076765ef38-66273278e4177fc0dc5c",
+          "file": "04-annotate.spec.js",
+          "line": 107,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "05-engine.spec.js",
+      "file": "05-engine.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "ENG-01 [step 1.0] engine=rust without a usable core: clear status and notification, IME features off, no JS fallback, typing unaffected",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\05-engine.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 29249,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:49:16.094Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\05-engine.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5ac0c006dd0015b3dc28-bf36751bdd1612fff311",
+          "file": "05-engine.spec.js",
+          "line": 25,
+          "column": 1
+        },
+        {
+          "title": "ENG-02 [step 1.0] engine=rust: the core is killed while VS Code runs: status switches to \"core unavailable\", candidates stop, typing continues",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\05-engine.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 29360,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:49:45.354Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\05-engine.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5ac0c006dd0015b3dc28-a7fcc12cd2bca5d18331",
+          "file": "05-engine.spec.js",
+          "line": 47,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "06-annotate-scope.spec.js",
+      "file": "06-annotate-scope.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "UAT-42 [ANN-77] AI off: the annotate tab says so, nothing is asked, nothing is sent",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4612,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:50:14.730Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ee4201501cfc56e0f56e-7d2d4d9629aa6e6e6247",
+          "file": "06-annotate-scope.spec.js",
+          "line": 90,
+          "column": 1
+        },
+        {
+          "title": "UAT-43 [ANN-60] no selection inside a function: that function is the scope, the highlight shows it, and the hunks only add comment lines",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5781,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:50:39.017Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ee4201501cfc56e0f56e-95a8602ddb0ad7081270",
+          "file": "06-annotate-scope.spec.js",
+          "line": 101,
+          "column": 1
+        },
+        {
+          "title": "UAT-44 [ANN-61] a selection: exactly the selected lines are the scope, whatever is around them",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3752,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:50:44.806Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ee4201501cfc56e0f56e-033d10ccd1fed9570f66",
+          "file": "06-annotate-scope.spec.js",
+          "line": 127,
+          "column": 1
+        },
+        {
+          "title": "UAT-45 [ANN-62] Wider moves up the chain without sending anything; Generate then runs the wider scope",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3717,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:50:48.566Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ee4201501cfc56e0f56e-c5e37a8bb5904d6c7dda",
+          "file": "06-annotate-scope.spec.js",
+          "line": 148,
+          "column": 1
+        },
+        {
+          "title": "UAT-46 [ANN-69] Apply writes the selected blocks as ONE undo step: the code is unchanged, Ctrl+Z restores the original, the highlight is gone",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4969,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:50:52.291Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ee4201501cfc56e0f56e-a084a6e0703dae971d59",
+          "file": "06-annotate-scope.spec.js",
+          "line": 172,
+          "column": 1
+        },
+        {
+          "title": "UAT-47 [ANN-65] declining the consent sends zero requests; the tab waits and Generate asks again",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4056,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:50:57.269Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ee4201501cfc56e0f56e-0d97038e48d1062f56e7",
+          "file": "06-annotate-scope.spec.js",
+          "line": 195,
+          "column": 1
+        },
+        {
+          "title": "UAT-48 [ANN-66] secrets: the request carries no secret byte, the comments read <redacted>, the secret stays where it was",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4277,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:51:01.332Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ee4201501cfc56e0f56e-5f3fe183852872be0a9b",
+          "file": "06-annotate-scope.spec.js",
+          "line": 209,
+          "column": 1
+        },
+        {
+          "title": "UAT-49 [ANN-74] f1Mode=edit is the old F1: whole-file tab first, nothing starts on its own, Generate asks for both requests",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9641,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:51:05.625Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\06-annotate-scope.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ee4201501cfc56e0f56e-df437bdf5c92e009af0e",
+          "file": "06-annotate-scope.spec.js",
+          "line": 230,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "07-secret-files.spec.js",
+      "file": "07-secret-files.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "UAT-50 [SEC-33] typing in a .env: never a dialog, ONE notification however much is typed, the status bar shows the lock; Allow this file opens it",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\07-secret-files.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7581,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:51:22.476Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\07-secret-files.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6b7dc0e102b5728c21db-000dbebb2f30628a11b8",
+          "file": "07-secret-files.spec.js",
+          "line": 64,
+          "column": 1
+        },
+        {
+          "title": "UAT-51 [SEC-40] F1 on a .env: a modal with exactly Allow once / Allow for this session; Esc opens no panel and remembers nothing; Allow once is spent by one F1",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\07-secret-files.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 13412,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:52:03.603Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\07-secret-files.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6b7dc0e102b5728c21db-ca7ec5a0dbe312cabe6c",
+          "file": "07-secret-files.spec.js",
+          "line": 82,
+          "column": 1
+        },
+        {
+          "title": "UAT-52 [SEC-42] F2 on a .env selection: a refusal is a notice and the clipboard is untouched; allowing the READ does not allow the COPY (the content gate still refuses it)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\07-secret-files.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7499,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:52:17.023Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\07-secret-files.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6b7dc0e102b5728c21db-c99a31a312353e0f4378",
+          "file": "07-secret-files.spec.js",
+          "line": 109,
+          "column": 1
+        },
+        {
+          "title": "UAT-53 [SEC-39] the command \"Programming IME: Secret Files\": allow the active file, see the decision, forget it, the status bar follows",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\07-secret-files.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6320,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:52:24.533Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\07-secret-files.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6b7dc0e102b5728c21db-19136a6b92231bca899f",
+          "file": "07-secret-files.spec.js",
+          "line": 126,
+          "column": 1
+        },
+        {
+          "title": "UAT-54 [SEC-37] a name from programmingIme.secretFilePatterns is asked like a built-in one; the dialog says why",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\07-secret-files.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3943,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:52:30.861Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\07-secret-files.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6b7dc0e102b5728c21db-6a07a2f673b0e42533e8",
+          "file": "07-secret-files.spec.js",
+          "line": 147,
+          "column": 1
+        },
+        {
+          "title": "UAT-55 [SEC-30] a template and an ordinary source file are not asked: F1 opens at once, the status bar has no lock",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\07-secret-files.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11608,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:52:34.813Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\07-secret-files.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6b7dc0e102b5728c21db-32c4c401d2c1c9cf1f8d",
+          "file": "07-secret-files.spec.js",
+          "line": 156,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "08-candidates-context.spec.js",
+      "file": "08-candidates-context.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "UAT-56 [IT-006] the rule candidates reach the candidate overlay: source, language and order are the engine order, the text stays unchanged",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\08-candidates-context.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4270,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:52:54.619Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\08-candidates-context.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "55898a4db33b638c1e54-a50846873eaf26cf23ac",
+          "file": "08-candidates-context.spec.js",
+          "line": 34,
+          "column": 1
+        },
+        {
+          "title": "UAT-57 [ST-008] the engine reads the syntax context: Rust statement vs expression, TSX vs TS, Python class body vs module level",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\08-candidates-context.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 29288,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:53:21.560Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\08-candidates-context.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "55898a4db33b638c1e54-b1660b77c1fe839fb3e5",
+          "file": "08-candidates-context.spec.js",
+          "line": 63,
+          "column": 1
+        },
+        {
+          "title": "UAT-58 [ST-031] the language drop-down of the floating candidate list offers the seven languages, the switch takes effect at once and the old candidates are not inserted",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\08-candidates-context.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 19792,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:53:50.858Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\08-candidates-context.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "55898a4db33b638c1e54-05535eda6b9fe04faad2",
+          "file": "08-candidates-context.spec.js",
+          "line": 114,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "08-safety-ai.spec.js",
+      "file": "08-safety-ai.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "UAT-59 [IT-043] Assembly and Machine Code produce text only: nothing is executed, injected or compiled",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\08-safety-ai.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 14910,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:54:17.895Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\08-safety-ai.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "64a3a9b3c53e234dbcd4-8ec4c758eb6e8dfb81b4",
+          "file": "08-safety-ai.spec.js",
+          "line": 51,
+          "column": 1
+        },
+        {
+          "title": "UAT-60 [ST-009] PowerShell and machine code: only text or hex, zero execution and zero process injection",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\08-safety-ai.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 15378,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:54:48.274Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\08-safety-ai.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "64a3a9b3c53e234dbcd4-321a3bb4ca4e08e5c44d",
+          "file": "08-safety-ai.spec.js",
+          "line": 86,
+          "column": 1
+        },
+        {
+          "title": "UAT-61 [ST-026] inserting/replacing Unicode at the caret: only the selection changes, UTF-16 and CRLF stay correct",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\08-safety-ai.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8080,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:55:03.662Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\08-safety-ai.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "64a3a9b3c53e234dbcd4-3ac8bdaee9fdb0e689f9",
+          "file": "08-safety-ai.spec.js",
+          "line": 117,
+          "column": 1
+        },
+        {
+          "title": "UAT-63 [ST-026] the caret inside a surrogate pair: the pair is never split",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\08-safety-ai.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7985,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:55:11.749Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\08-safety-ai.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "64a3a9b3c53e234dbcd4-80597f642efbee0ead67",
+          "file": "08-safety-ai.spec.js",
+          "line": 153,
+          "column": 1
+        },
+        {
+          "title": "UAT-62 [ST-029] a syntax error in the AI output is marked, the direct Apply is disabled and nothing is executed",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\08-safety-ai.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9533,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:55:19.741Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\08-safety-ai.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "64a3a9b3c53e234dbcd4-608eadf7c9f4278cf7cc",
+          "file": "08-safety-ai.spec.js",
+          "line": 176,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "f2-prompt.spec.js",
+      "file": "f2-prompt.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "UAT-36 [PRM-40] a prose selection + F2: the clipboard gets the improved 5W1H prompt (six headings in order) after a consent that names the receiver",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\f2-prompt.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6818,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:55:36.274Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\f2-prompt.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "993d7aa7f23a729c5f2f-61c8427d69cf8ae5bdd7",
+          "file": "f2-prompt.spec.js",
+          "line": 87,
+          "column": 1
+        },
+        {
+          "title": "UAT-37 [PRM-41] a code selection + F2: the request carries the whole file, the clipboard has the findings with their checked evidence",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\f2-prompt.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4124,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:56:05.976Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\f2-prompt.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "993d7aa7f23a729c5f2f-631cbde8655f374a035e",
+          "file": "f2-prompt.spec.js",
+          "line": 108,
+          "column": 1
+        },
+        {
+          "title": "UAT-38 [PRM-42] nothing to optimise: a bottom-right notice with the right text, the clipboard unchanged, gone after the next typed character",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\f2-prompt.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7903,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:56:10.108Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\f2-prompt.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "993d7aa7f23a729c5f2f-fe1802b46592a44e0874",
+          "file": "f2-prompt.spec.js",
+          "line": 133,
+          "column": 1
+        },
+        {
+          "title": "UAT-39 [PRM-43] AI off: the UNREVIEWED template is copied with the reason in the notice and not one request is sent",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\f2-prompt.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9893,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:56:18.020Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\f2-prompt.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "993d7aa7f23a729c5f2f-ef60d0c2d39b497ac45f",
+          "file": "f2-prompt.spec.js",
+          "line": 157,
+          "column": 1
+        },
+        {
+          "title": "UAT-40 [PRM-44] F2 without a selection is still Rename: our command does not run (no notice, no dialog, no request, clipboard unchanged)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\f2-prompt.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8920,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:56:27.956Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\f2-prompt.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "993d7aa7f23a729c5f2f-9951e0bb80c66dc5bc19",
+          "file": "f2-prompt.spec.js",
+          "line": 174,
+          "column": 1
+        },
+        {
+          "title": "UAT-41 [PRM-45] secrets: a high-risk file is never sent or copied without the user, \"Redact and send\" sends no secret byte, medium risk is redacted silently",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\f2-prompt.spec.js",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 24769,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-31T15:56:36.886Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "F:\\pime-gate\\m5\\01_Source\\tests\\uat\\tests\\f2-prompt.spec.js",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "993d7aa7f23a729c5f2f-63a3abffea80aee49218",
+          "file": "f2-prompt.spec.js",
+          "line": 189,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-31T15:41:18.060Z",
+    "duration": 952424.414,
+    "expected": 60,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}
